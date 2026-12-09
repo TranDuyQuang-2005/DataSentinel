@@ -1,0 +1,78 @@
+services:
+  sandbox-db:
+    networks: [sandbox_net, batch09_broker_db_net]
+
+  batch09-provision:
+    build:
+      context: .
+      dockerfile: docker/batch09/Dockerfile.provision
+    environment:
+      DS_SANDBOX_ADMIN_PASSWORD: ${DS_SANDBOX_ADMIN_PASSWORD}
+      DS_BATCH09_ROLE_PASSWORD_FILE: /run/secrets/batch09_role_password
+    secrets: [batch09_role_password]
+    networks: [batch09_broker_db_net]
+    depends_on:
+      sandbox-db: {condition: service_healthy}
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  batch09-broker:
+    build:
+      context: .
+      dockerfile: docker/batch09/Dockerfile.broker
+    environment:
+      DS_BATCH09_ROLE_PASSWORD_FILE: /run/secrets/batch09_role_password
+      DS_PUBLIC_BUNDLE: /workspace/data/public_incidents.json
+      DS_BROKER_REGISTRY: /workspace/config/broker_registry.json
+      DS_RUN_ID: 20261203_batch09
+    secrets: [batch09_role_password]
+    networks: [batch09_runtime_net, batch09_broker_db_net]
+    depends_on:
+      sandbox-db: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2)"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  batch09-runtime:
+    build:
+      context: .
+      dockerfile: docker/batch09/Dockerfile.runtime
+    environment:
+      DS_BROKER_URL: http://batch09-broker:8080
+      DS_PUBLIC_BUNDLE: /workspace/data/public_incidents.json
+    networks: [batch09_runtime_net]
+    depends_on:
+      batch09-broker: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  batch09-security-audit:
+    build:
+      context: .
+      dockerfile: docker/batch09/Dockerfile.audit
+    environment:
+      DS_BATCH09_ROLE_PASSWORD_FILE: /run/secrets/batch09_role_password
+    secrets: [batch09_role_password]
+    networks: [batch09_broker_db_net]
+    depends_on:
+      sandbox-db: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+secrets:
+  batch09_role_password:
+    file: .secrets/batch09_role_password.txt
+
+networks:
+  batch09_runtime_net: {internal: true}
+  batch09_broker_db_net: {internal: true}

@@ -1,0 +1,41 @@
+services:
+  full-scope-n4-a:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: full_scope_n4_a
+      POSTGRES_USER: n4_evaluator
+      POSTGRES_PASSWORD_FILE: /run/secrets/n4_db_password
+    secrets: [n4_db_password]
+    ports: ["127.0.0.1:55433:5432"]
+    volumes: [full_scope_n4_a_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U n4_evaluator -d full_scope_n4_a"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+  full-scope-n4-b:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: full_scope_n4_b
+      POSTGRES_USER: n4_evaluator
+      POSTGRES_PASSWORD_FILE: /run/secrets/n4_db_password
+    secrets: [n4_db_password]
+    ports: ["127.0.0.1:55434:5432"]
+    volumes: [full_scope_n4_b_data:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U n4_evaluator -d full_scope_n4_b"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+secrets:
+  n4_db_password:
+    file: .secrets/batch11_evaluator_password.txt
+volumes:
+  full_scope_n4_a_data:
+  full_scope_n4_b_data:

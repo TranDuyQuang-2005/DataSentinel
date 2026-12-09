@@ -1,0 +1,5 @@
+policy,case_count,exact_verified_correct,false_verification,correct_abstention,false_abstention,coverage,actual_sql_accounting_units,wall_ms,evidence_reuse_count
+FIXED_ORDER,4,2,0,2,0,2,15,542.317,0
+CHEAPEST_FIRST,4,2,0,2,0,2,15,515.83,0
+STRONG_GREEDY,4,2,0,2,0,2,15,519.934,0
+ADAPTIVE_P3,4,2,0,2,0,2,15,542.605,0

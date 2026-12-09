@@ -1,0 +1,8 @@
+FROM python@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
+WORKDIR /workspace
+COPY requirements-batch07.lock /tmp/requirements.lock
+RUN python -m pip install --no-cache-dir -r /tmp/requirements.lock
+COPY research/bcrv_v3/__init__.py research/bcrv_v3/models.py research/bcrv_v3/candidates.py research/bcrv_v3/patches.py research/bcrv_v3/registry.py research/bcrv_v3/broker.py /workspace/research/bcrv_v3/
+COPY data/derived/ds_rca_v3_development/public_incidents.json /workspace/data/public_incidents.json
+ENV PYTHONPATH=/workspace
+CMD ["python", "-m", "research.bcrv_v3.broker"]

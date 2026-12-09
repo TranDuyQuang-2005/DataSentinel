@@ -1,0 +1,16 @@
+.secrets
+.git
+.env
+.venv
+.pytest_cache
+**/__pycache__
+external
+data/private
+data/raw
+data/processed
+models
+runs
+*.zip
+*.db
+*.sqlite*
+docs/competition

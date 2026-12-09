@@ -1,0 +1,11 @@
+{
+  "causal_reference_authority_available": false,
+  "claim_status": "NOT_VERIFIED",
+  "decision": "GSDR_NOT_ESTABLISHED",
+  "fresh_scored_group_count": 0,
+  "independent_human_review_count": 0,
+  "official_denominator": 0,
+  "official_numerator": 0,
+  "reason": "Fresh cohort admission stopped before materialization, prediction and scoring; development and product QA are excluded.",
+  "schema_version": "datasentinel-gsdr-eligibility-decision-1.0.0"
+}

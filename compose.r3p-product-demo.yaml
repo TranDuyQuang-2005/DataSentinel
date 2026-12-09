@@ -1,0 +1,94 @@
+services:
+  r3p-product-provision:
+    build:
+      context: .
+      dockerfile: docker/batch14/Dockerfile.provision
+    environment:
+      DS_SANDBOX_ADMIN_PASSWORD: ${DS_SANDBOX_ADMIN_PASSWORD}
+      DS_BATCH09_ROLE_PASSWORD_FILE: /run/secrets/batch09_role_password
+      DS_BATCH11_EVALUATOR_PASSWORD_FILE: /run/secrets/batch11_evaluator_password
+      DS_PRIVATE_WORLDS: /workspace/public/worlds_public.json
+      DS_OUTPUT_PATH: /workspace/output/provision.json
+    secrets: [batch09_role_password, batch11_evaluator_password]
+    networks: [r3p_product_db_net]
+    volumes:
+      - ./data/derived/r3p_product_demo/worlds_public.json:/workspace/public/worlds_public.json:ro
+      - ./runs/20261204_r3p_product_demo:/workspace/output
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  r3p-product-broker:
+    build:
+      context: .
+      dockerfile: docker/batch09/Dockerfile.broker
+    environment:
+      DS_BATCH09_ROLE_PASSWORD_FILE: /run/secrets/batch09_role_password
+      DS_PUBLIC_BUNDLE: /workspace/data/public_incidents.json
+      DS_BROKER_REGISTRY: /workspace/config/broker_registry.json
+      DS_EVENT_LEDGER_FILE: /workspace/public/event_ledgers_empty.json
+      DS_RUN_ID: 20261204_r3p_product_demo
+      DS_REQUIRE_DURABLE_SESSION: "1"
+      DS_BROKER_SIGNING_KEY_FILE: /run/secrets/batch11_broker_signing_key
+      DS_BROKER_CLIENT_SECRET_FILE: /run/secrets/batch11_broker_client_secret
+      DS_BROKER_SESSION_DB: /workspace/state/session.sqlite3
+    secrets: [batch09_role_password, batch11_broker_signing_key, batch11_broker_client_secret]
+    networks: [r3p_product_runtime_net, r3p_product_db_net]
+    depends_on:
+      r3p-product-provision: {condition: service_completed_successfully}
+    volumes:
+      - ./data/derived/r3p_product_demo/public_incidents.json:/workspace/data/public_incidents.json:ro
+      - ./data/derived/r3p_product_demo/broker_registry.json:/workspace/config/broker_registry.json:ro
+      - ./data/derived/r3p_product_demo/event_ledgers_empty.json:/workspace/public/event_ledgers_empty.json:ro
+      - ./.state/r3p-product-demo:/workspace/state
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import json,urllib.request; d=json.load(urllib.request.urlopen('http://127.0.0.1:8080/health',timeout=2)); assert d['status']=='ready' and d['durable_ledger_ready']"]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+
+  r3p-product-mvp:
+    build:
+      context: .
+      dockerfile: docker/batch14/Dockerfile.mvp
+    environment:
+      DS_BROKER_URL: http://r3p-product-broker:8080
+      DS_PUBLIC_BUNDLE: /workspace/data/public_incidents.json
+      DS_BROKER_CLIENT_SECRET_FILE: /run/secrets/batch11_broker_client_secret
+      DS_MVP_STORE_PATH: /workspace/state/results.sqlite3
+      DS_MVP_PORT: "8081"
+      DS_MVP_INDEX_FILE: index_batch14.html
+    secrets: [batch11_broker_client_secret]
+    networks: [r3p_product_runtime_net, r3p_product_host_net]
+    depends_on:
+      r3p-product-broker: {condition: service_healthy}
+    ports: ["127.0.0.1:18085:8081"]
+    volumes:
+      - ./data/derived/r3p_product_demo/public_incidents.json:/workspace/data/public_incidents.json:ro
+      - ./.state/r3p-product-mvp:/workspace/state
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+secrets:
+  batch09_role_password:
+    file: .secrets/batch09_role_password.txt
+  batch11_broker_signing_key:
+    file: .secrets/batch11_broker_signing_key.txt
+  batch11_broker_client_secret:
+    file: .secrets/batch11_broker_client_secret.txt
+  batch11_evaluator_password:
+    file: .secrets/batch11_evaluator_password.txt
+
+networks:
+  r3p_product_runtime_net:
+    name: datasentinel-r3p-product-runtime
+    internal: true
+  r3p_product_host_net: {}
+  r3p_product_db_net:
+    name: datasentinel-local_batch09_broker_db_net
+    external: true

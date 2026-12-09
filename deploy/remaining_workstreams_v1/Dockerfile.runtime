@@ -1,0 +1,17 @@
+FROM python@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
+WORKDIR /workspace
+COPY requirements-batch07.lock /tmp/requirements.lock
+RUN python -m pip install --no-cache-dir -r /tmp/requirements.lock
+COPY deploy/independent_engine_v1_bt/minimal_package_init.py /workspace/research/independent_engine_v1/__init__.py
+COPY research/independent_engine_v1/public.py /workspace/research/independent_engine_v1/public.py
+COPY deploy/independent_engine_v1_bt/minimal_package_init.py /workspace/research/bcrv_v5/__init__.py
+COPY research/bcrv_v5/identity.py /workspace/research/bcrv_v5/identity.py
+COPY deploy/independent_engine_v1_bt/minimal_package_init.py /workspace/research/remediation_v2_core/__init__.py
+COPY research/remediation_v2_core/contracts.py research/remediation_v2_core/ir.py /workspace/research/remediation_v2_core/
+COPY deploy/independent_engine_v1_bt/minimal_package_init.py /workspace/research/scientific_generalization_v1/__init__.py
+COPY research/scientific_generalization_v1/ranking.py /workspace/research/scientific_generalization_v1/ranking.py
+COPY deploy/remaining_workstreams_v1/general_runtime_role.py /workspace/role/general_runtime_role.py
+ENV PYTHONPATH=/workspace PYTHONDONTWRITEBYTECODE=1
+USER 65532:65532
+ENTRYPOINT ["python", "/workspace/role/general_runtime_role.py"]
+

@@ -1,0 +1,13 @@
+{
+  "actual_scientific_execution_opened": false,
+  "claim_status": "MEASURED",
+  "development_metrics_authority": "EXPOSED_SYNTHETIC_DEVELOPMENT_ONLY",
+  "fresh_broker_graph_count": 0,
+  "fresh_prediction_count": 0,
+  "fresh_reference_count": 0,
+  "fresh_scored_group_count": 0,
+  "official_gsdr_authority": "NOT_ESTABLISHED",
+  "product_metrics_authority": "LOCAL_PRODUCT_ACCEPTANCE_ONLY",
+  "schema_version": "datasentinel-scientific-metric-authority-audit-1.0.0",
+  "status": "PASS_NO_METRIC_SCOPE_ESCALATION"
+}

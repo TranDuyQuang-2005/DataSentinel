@@ -1,0 +1,38 @@
+{
+  "authorized_prompt_sha256": "fa8206a5eb7cc7b853c85251ae5d17eac0f60a6c858b0c416aaed6a92a055944",
+  "baseline_commit": "a6c2d043409b4368e16603460b8040495a7cac39",
+  "baseline_tag_verified": true,
+  "baseline_tree": "bd0dd39896e54add3c39f6f4b6569d8cddb39984",
+  "claim_status": "MEASURED",
+  "frozen_model_hashes": {
+    "P1": "8c92deba157d423f6fbab2c7c3483a5b0ece535602b14fa7af6755a3017e626f",
+    "P2": "de98bcd614ad387a47057d28d60db0c7a173c7d3a82b5f2ee79ad6fb9eef864b"
+  },
+  "frozen_ssiic_tag_verified": true,
+  "global_registry": {
+    "dependency_component_count": 109,
+    "design_record_count": 907,
+    "identity_status_counts": {
+      "COMPLETE_STRUCTURAL_IDENTITY": 852,
+      "PARTIAL_CONTROLLED_MUTATION_IDENTITY": 5,
+      "PARTIAL_PUBLIC_DESIGN_IDENTITY": 30,
+      "UNKNOWN": 20
+    },
+    "path": "runs/20261209_remaining_workstreams_completion_01/UPDATED_GLOBAL_REGISTRY.json",
+    "sha256": "46b1633bbaf3ddde0736eaaf801e320e36e5329b0a459013bdd2bc9cad5f92c6"
+  },
+  "historical_failed_cohorts_preserved_no_retry": {
+    "advanced_generalization": 30,
+    "end_to_end": 10
+  },
+  "owner_dirty_file_preserved": "docs/research/prerelease_closure_v2_initial_audit.md",
+  "prior_program_resource_ledger": {
+    "attempt_count": 10156,
+    "not_carried_into_new_budget": true,
+    "path": "runs/20261209_remaining_workstreams_completion_01/RESOURCE_LEDGER_FINAL.json",
+    "sha256": "c5046aad9d8a939243b35a78cbc1eba86e24c35b9a7c3755bc137adc71331351",
+    "sql_used_or_reserved": 12412
+  },
+  "schema_version": "datasentinel-algorithmic-completion-baseline-1.0.0",
+  "status": "PASS"
+}

@@ -1,0 +1,32 @@
+{
+  "registration_id": "PRC2-REG-EVENT-BROKER",
+  "connector_id": "PRC2-BROKER-EVENT",
+  "schema": "prc2_broker_event",
+  "observed_sql": "SELECT e.vendor AS cohort, COUNT(*)::bigint AS event_count, SUM(e.amount)::bigint AS amount_total FROM prc2_broker_event.invoice_events AS e GROUP BY e.vendor ORDER BY e.vendor",
+  "expected_document": {"columns": ["cohort", "event_count", "amount_total"], "rows": [["V-A", 2, 100], ["V-B", 1, 30]]},
+  "contract": {
+    "contract_id": "PRC2-BROKER-INVOICE-V1",
+    "pipeline": "CONFIGURED_VENDOR_INVOICE",
+    "relations": [
+      {"role": "events", "table": "invoice_events", "kind": "EVENT_FACT", "key_columns": ["row_id"], "event_key_columns": ["event_key"], "parent_key_columns": []}
+    ],
+    "metrics": [
+      {"metric_id": "event_count", "unit": "EVENTS", "grain": "cohort", "source_roles": ["events"], "sources": ["event_key"], "aggregation": "COUNT"},
+      {"metric_id": "amount_total", "unit": "CENTS", "grain": "cohort", "source_roles": ["events"], "sources": ["amount"], "aggregation": "SUM"}
+    ],
+    "required_group_by": ["e.vendor"],
+    "required_predicates": [],
+    "protected_metrics": ["amount_total"],
+    "candidate_scope_complete": true,
+    "hypothesis_scope_id": "PRC2-BROKER-INVOICE-V1:F01-F02",
+    "cohort_scope": "ALL_REGISTERED_ROWS",
+    "source_semantics": "PROJECT_CONTROLLED_SYNTHETIC_PRODUCT_ACCEPTANCE",
+    "report_mappings": ["CONFIGURED_VENDOR_INVOICE:SUMMARY"]
+  },
+  "authorized_evidence": {
+    "role_inventories": [
+      {"role": "events", "declaration_id": "PRC2-INV-EVENT-EXPECTED", "complete": true, "expected_columns": ["event_key", "multiplicity"], "expected_rows": [["INV-1", 1], ["INV-2", 1], ["INV-3", 1]], "expected_digest": "1ce0736d03b0ce197b84713337cb5ceae521ca1ade229697c7eeaa1179be31e0", "removal_authorized": true, "extra_row_locator": {"row_id": 4}}
+    ]
+  },
+  "allowed_families": ["F01", "F02"]
+}

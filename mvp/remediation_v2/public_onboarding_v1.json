@@ -1,0 +1,68 @@
+{
+  "status": "PROJECT_DESIGN_REQUIRES_CANONICAL_BROKER_PROVISIONING",
+  "template_version": "1.0.0",
+  "title_vi": "Onboarding synthetic cục bộ: đối soát đặt hàng - nhận hàng - hóa đơn",
+  "purpose_vi": "Mẫu metadata công khai cho một pipeline procure-to-pay mới. Đây không phải incident đã đo và không chứa expected output, nhãn nguyên nhân hoặc câu SQL.",
+  "dataset_id": "rv2_procure_to_pay_local",
+  "version": "1.0.0",
+  "source_kind": "LOCAL_SYNTHETIC",
+  "schema_profile": {
+    "relations": [
+      {
+        "name": "purchase_order_lines",
+        "columns": [
+          {"name": "purchase_order_id", "type": "TEXT", "nullable": false},
+          {"name": "line_number", "type": "INTEGER", "nullable": false},
+          {"name": "ordered_quantity", "type": "NUMERIC", "nullable": false},
+          {"name": "unit_price", "type": "NUMERIC", "nullable": false}
+        ],
+        "key_columns": ["purchase_order_id", "line_number"]
+      },
+      {
+        "name": "goods_receipts",
+        "columns": [
+          {"name": "receipt_id", "type": "TEXT", "nullable": false},
+          {"name": "purchase_order_id", "type": "TEXT", "nullable": false},
+          {"name": "line_number", "type": "INTEGER", "nullable": false},
+          {"name": "received_quantity", "type": "NUMERIC", "nullable": false},
+          {"name": "receipt_status", "type": "TEXT", "nullable": false},
+          {"name": "received_at", "type": "TIMESTAMPTZ", "nullable": false}
+        ],
+        "key_columns": ["receipt_id"]
+      },
+      {
+        "name": "invoice_lines",
+        "columns": [
+          {"name": "invoice_id", "type": "TEXT", "nullable": false},
+          {"name": "invoice_line_number", "type": "INTEGER", "nullable": false},
+          {"name": "purchase_order_id", "type": "TEXT", "nullable": false},
+          {"name": "purchase_order_line_number", "type": "INTEGER", "nullable": false},
+          {"name": "billed_quantity", "type": "NUMERIC", "nullable": false},
+          {"name": "billed_unit_price", "type": "NUMERIC", "nullable": false}
+        ],
+        "key_columns": ["invoice_id", "invoice_line_number"]
+      }
+    ]
+  },
+  "contract": {
+    "contract_id": "p2p_three_way_match_v1",
+    "pipeline": "PROCURE_TO_PAY",
+    "metric_ids": ["invoice_receipt_variance_amount"],
+    "cohort_fields": ["purchase_order_id"],
+    "unit": "currency_unit",
+    "timezone": "UTC",
+    "allowlisted_artifact_ids": ["p2p_invoice_receipt_variance_v1"]
+  },
+  "mappings": [
+    {"business_role": "purchase_order_line", "relation": "purchase_order_lines", "key_columns": ["purchase_order_id", "line_number"]},
+    {"business_role": "goods_receipt", "relation": "goods_receipts", "key_columns": ["receipt_id"]},
+    {"business_role": "invoice_line", "relation": "invoice_lines", "key_columns": ["invoice_id", "invoice_line_number"]}
+  ],
+  "security": {
+    "contains_sql": false,
+    "contains_expected_values": false,
+    "contains_private_labels": false,
+    "product_process_has_database_credentials": false,
+    "broker_must_validate_catalog_and_contract": true
+  }
+}

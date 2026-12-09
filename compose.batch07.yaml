@@ -1,0 +1,32 @@
+services:
+  batch07-runtime:
+    build:
+      context: .
+      dockerfile: docker/batch07/Dockerfile.runtime
+    environment:
+      DS_SANDBOX_DSN: postgresql://ds_sandbox:${DS_SANDBOX_PASSWORD}@sandbox-db:5432/datasentinel_sandbox
+    networks: [sandbox_net]
+    depends_on:
+      sandbox-db:
+        condition: service_healthy
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  batch07-evaluator:
+    build:
+      context: .
+      dockerfile: docker/batch07/Dockerfile.evaluator
+    environment:
+      DS_SANDBOX_DSN: postgresql://ds_sandbox:${DS_SANDBOX_PASSWORD}@sandbox-db:5432/datasentinel_sandbox
+    networks: [sandbox_net]
+    depends_on:
+      sandbox-db:
+        condition: service_healthy
+    volumes:
+      - ./runs/20261203_batch07:/workspace/runs/20261203_batch07
+      - ./data/derived/ds_rca_v2_development:/workspace/data/derived/ds_rca_v2_development
+      - ./data/private/ds_rca_v2_development:/workspace/data/private/ds_rca_v2_development
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]

@@ -1,0 +1,16 @@
+{
+  "claim_status": "MEASURED",
+  "component_overlap": [],
+  "decision": "PASS_R3",
+  "reason": "Frozen models are not retrained; this is integrity revalidation only.",
+  "revalidated_for_model_fit": false,
+  "schema_version": "datasentinel-r3-split-revalidation-1.0.0",
+  "source_path": "runs/20261206_structural_diversity_r3_recovery_01/FINAL_GATE_DECISION.json",
+  "source_sha256": "fd48104a420356c8f7401029cf4e8e605840fa421e2a8530022b99c1a3d0d1ab",
+  "split_counts": {
+    "TRAIN": 49,
+    "VALIDATION": 24
+  },
+  "status": "PASS_HISTORICAL_FROZEN_R3",
+  "strict_usable_groups": 73
+}

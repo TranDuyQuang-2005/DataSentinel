@@ -1,0 +1,114 @@
+{
+  "registration_id": "ULCP-REG-EVENT",
+  "connector": {
+    "connector_id": "ULCP-CONNECTOR-EVENT",
+    "source_type": "SYNTHETIC_LOCAL",
+    "schema": "ulcp_event",
+    "credential_ref": "ULCP-SOURCE-READONLY-EVENT",
+    "read_only": true
+  },
+  "catalog": {
+    "schema": "ulcp_event",
+    "tables": {
+      "invoice_events": {
+        "columns": {"row_id": "integer", "event_key": "text", "vendor": "text", "amount": "bigint"},
+        "key_columns": ["row_id"],
+        "cardinality": {"min": 1, "max": 20}
+      },
+      "event_report_current": {
+        "columns": {"vendor": "text", "metric_value": "bigint"},
+        "key_columns": ["vendor"],
+        "cardinality": {"min": 1, "max": 20}
+      },
+      "event_report_counterfactual": {
+        "columns": {"vendor": "text", "metric_value": "bigint"},
+        "key_columns": ["vendor"],
+        "cardinality": {"min": 1, "max": 20}
+      }
+    }
+  },
+  "detection_contract": {
+    "contract_id": "ULCP-EVENT-DETECTION-V1",
+    "version": "V1",
+    "connector_id": "ULCP-CONNECTOR-EVENT",
+    "target_metric_id": "event_count",
+    "protected_metric_ids": ["amount_total"],
+    "result_key_columns": ["cohort"],
+    "metrics": [
+      {"metric_id": "event_count", "result_column": "event_count", "unit": "events", "comparison": {"absolute_tolerance": 0}},
+      {"metric_id": "amount_total", "result_column": "amount_total", "unit": "cents", "comparison": {"absolute_tolerance": 0}}
+    ],
+    "observed_plan_id": "ULCP-EVENT-OBSERVED",
+    "reference_plan_id": "ULCP-EVENT-REFERENCE",
+    "report_plan_ids": ["ULCP-EVENT-IMPACT-BASE", "ULCP-EVENT-IMPACT-CF"]
+  },
+  "observed_plan": {
+    "plan_id": "ULCP-EVENT-OBSERVED",
+    "role": "OBSERVED",
+    "connector_id": "ULCP-CONNECTOR-EVENT",
+    "contract_id": "ULCP-EVENT-DETECTION-V1",
+    "contract_version": "V1",
+    "statement": "SELECT e.vendor AS cohort, COUNT(*)::bigint AS event_count, SUM(e.amount)::bigint AS amount_total FROM ulcp_event.invoice_events AS e GROUP BY e.vendor ORDER BY e.vendor",
+    "result_columns": ["cohort", "event_count", "amount_total"],
+    "max_rows": 20,
+    "timeout_ms": 3000
+  },
+  "impact_reports": [
+    {
+      "report_id": "ULCP-EVENT-REVENUE-REPORT",
+      "key_columns": ["vendor"],
+      "metric_columns": ["metric_value"],
+      "unit": "cents",
+      "null_policy": "EXACT",
+      "absolute_tolerance": 0,
+      "tolerance_unit": "cents",
+      "baseline_plan": {
+        "plan_id": "ULCP-EVENT-IMPACT-BASE",
+        "role": "REPORT_BASELINE",
+        "connector_id": "ULCP-CONNECTOR-EVENT",
+        "contract_id": "ULCP-EVENT-DETECTION-V1",
+        "contract_version": "V1",
+        "statement": "SELECT vendor, metric_value FROM ulcp_event.event_report_current ORDER BY vendor",
+        "result_columns": ["vendor", "metric_value"],
+        "max_rows": 20,
+        "timeout_ms": 3000
+      },
+      "counterfactual_plan": {
+        "plan_id": "ULCP-EVENT-IMPACT-CF",
+        "role": "REPORT_COUNTERFACTUAL",
+        "connector_id": "ULCP-CONNECTOR-EVENT",
+        "contract_id": "ULCP-EVENT-DETECTION-V1",
+        "contract_version": "V1",
+        "statement": "SELECT vendor, metric_value FROM ulcp_event.event_report_counterfactual ORDER BY vendor",
+        "result_columns": ["vendor", "metric_value"],
+        "max_rows": 20,
+        "timeout_ms": 3000
+      }
+    }
+  ],
+  "engine_contract": {
+    "contract_id": "ULCP-EVENT-ENGINE-V1",
+    "pipeline": "CONFIGURED_VENDOR_INVOICE",
+    "relations": [
+      {"role": "events", "table": "invoice_events", "kind": "EVENT_FACT", "key_columns": ["row_id"], "event_key_columns": ["event_key"], "parent_key_columns": []}
+    ],
+    "metrics": [
+      {"metric_id": "event_count", "unit": "EVENTS", "grain": "cohort", "source_roles": ["events"], "sources": ["event_key"], "aggregation": "COUNT"},
+      {"metric_id": "amount_total", "unit": "CENTS", "grain": "cohort", "source_roles": ["events"], "sources": ["amount"], "aggregation": "SUM"}
+    ],
+    "required_group_by": ["e.vendor"],
+    "required_predicates": [],
+    "protected_metrics": ["amount_total"],
+    "candidate_scope_complete": true,
+    "hypothesis_scope_id": "ULCP-EVENT-ENGINE-V1:F01-F02",
+    "cohort_scope": "ALL_REGISTERED_ROWS",
+    "source_semantics": "PROJECT_CONTROLLED_SYNTHETIC_PRODUCT_ACCEPTANCE",
+    "report_mappings": ["CONFIGURED_VENDOR_INVOICE:SUMMARY"]
+  },
+  "authorized_evidence": {
+    "role_inventories": [
+      {"role": "events", "declaration_id": "ULCP-INV-EVENT-EXPECTED", "complete": true, "expected_columns": ["event_key", "multiplicity"], "expected_rows": [["INV-1", 1], ["INV-2", 1], ["INV-3", 1]], "expected_digest": "1ce0736d03b0ce197b84713337cb5ceae521ca1ade229697c7eeaa1179be31e0", "removal_authorized": true, "extra_row_locator": {"row_id": 4}}
+    ]
+  },
+  "allowed_families": ["F01", "F02"]
+}

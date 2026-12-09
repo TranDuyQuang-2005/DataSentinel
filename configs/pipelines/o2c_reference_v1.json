@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0.0",
+  "pipeline_id": "o2c_monthly_metrics",
+  "pipeline_family": "o2c_preaggregated",
+  "source_family": "synthetic_o2c_independent",
+  "sql_artifact_id": "SQL-O2C-MONTHLY-V1",
+  "metric_contract": "o2c_metrics@1.0.0",
+  "process": "order_to_cash_analytics",
+  "activities": ["record_order", "record_line_items", "record_payment", "report_operational_metrics"],
+  "business_mappings": [
+    {"activity": "record_order", "artifacts": ["source.orders"], "source": "declared_contract"},
+    {"activity": "record_line_items", "artifacts": ["source.order_items"], "source": "declared_contract"},
+    {"activity": "record_payment", "artifacts": ["source.order_payments"], "source": "declared_contract"},
+    {"activity": "report_operational_metrics", "artifacts": ["metric.M01", "metric.M02", "metric.M03", "metric.M04", "metric.M05", "report.o2c_monthly"], "source": "declared_contract"}
+  ],
+  "allowed_join_cardinality": [
+    {"left": "source.orders", "right": "source.order_items", "cardinality": "1:N", "required_control": "preaggregate_child_to_order"},
+    {"left": "source.orders", "right": "source.order_payments", "cardinality": "1:N", "required_control": "preaggregate_child_to_order"}
+  ],
+  "eligible_status": "delivered",
+  "time_basis": "purchase_date_month",
+  "sql": "WITH eligible AS (SELECT order_id, date_trunc('month', purchase_date) AS month_key FROM source.orders WHERE status = 'delivered'), item_by_order AS (SELECT order_id, SUM(price_cents) AS m02, SUM(price_cents + freight_cents) AS m03 FROM source.order_items GROUP BY order_id), payment_by_order AS (SELECT order_id, SUM(payment_cents) AS m04, COUNT(*) AS m05 FROM source.order_payments GROUP BY order_id) SELECT e.month_key, COUNT(DISTINCT e.order_id) AS m01, SUM(i.m02) AS m02, SUM(i.m03) AS m03, SUM(p.m04) AS m04, SUM(p.m05) AS m05 FROM eligible e LEFT JOIN item_by_order i USING (order_id) LEFT JOIN payment_by_order p USING (order_id) GROUP BY e.month_key ORDER BY e.month_key"
+}
+

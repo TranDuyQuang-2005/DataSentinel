@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DataSentinel - Remediation v2</title>
+  <style>
+    :root{color-scheme:light;--navy:#102a43;--blue:#146c94;--cyan:#dff6ff;--ink:#152536;--muted:#5d7083;--line:#d8e2ea;--paper:#fff;--bg:#f3f7fa;--good:#157347;--warn:#a15c00;--bad:#b42318}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.48 Inter,"Segoe UI",system-ui,sans-serif}
+    header{background:linear-gradient(120deg,#081f35,#124d68);color:#fff;padding:24px max(22px,5vw)}
+    header h1{font-size:clamp(26px,4vw,42px);margin:4px 0}.eyebrow{letter-spacing:.12em;text-transform:uppercase;font-weight:750;color:#9ee8ff}
+    header p{max-width:980px;margin:7px 0}.badges{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}.badge{display:inline-flex;border-radius:999px;padding:5px 9px;background:#ffffff18;border:1px solid #ffffff40;font-size:12px;font-weight:750}
+    main{max-width:1240px;margin:20px auto;padding:0 20px 44px;display:grid;gap:16px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:18px;box-shadow:0 8px 30px #12324b0c}.span4{grid-column:span 4}.span6{grid-column:span 6}.span8{grid-column:span 8}.span12{grid-column:span 12}
+    h2{font-size:19px;margin:0 0 11px}h3{font-size:15px;margin:15px 0 7px}.muted{color:var(--muted)}.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+    button,select,input,textarea{font:inherit;border:1px solid #aebdca;border-radius:9px;padding:10px;background:#fff;color:var(--ink)}button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:750;cursor:pointer}button.secondary{background:#fff;color:var(--blue)}button:disabled{opacity:.5;cursor:wait}select,input,textarea{width:100%}textarea{min-height:80px;resize:vertical}.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:end}.controls>*{flex:1 1 190px}.controls button{flex:0 1 auto}.label{display:block;font-weight:700;margin-bottom:5px}
+    .metric{padding:12px;border-left:4px solid var(--blue);background:#f7fafc;border-radius:8px}.metric strong{display:block;font-size:23px}.status{border-radius:9px;padding:9px 11px;background:#edf5f8}.status.good{background:#eaf8f0}.status.bad{background:#fff0ef}.hidden{display:none!important}
+    table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;vertical-align:top;padding:8px;border-bottom:1px solid var(--line)}th{color:var(--muted);font-size:12px;text-transform:uppercase}.scroll{overflow:auto;max-height:400px}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#071b2a;color:#d7ebf7;padding:13px;border-radius:10px;max-height:360px;overflow:auto;font:12px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+    .graph{display:flex;align-items:center;gap:9px;overflow:auto;padding:15px 0}.node{min-width:130px;border:1px solid #91b7c8;border-radius:10px;padding:10px;text-align:center;background:#eef9fd}.node.focus{background:#fff4d6;border-color:#d99b24}.arrow{color:var(--muted);font-size:21px}.candidate{border:1px solid var(--line);border-radius:10px;padding:11px;margin:8px 0}.candidate.selected{border-color:var(--blue);background:#effaff}
+    details summary{cursor:pointer;font-weight:750}code{background:#eef3f6;border-radius:5px;padding:2px 5px}.footnote{font-size:12px;color:var(--muted)}
+    @media(max-width:850px){.span4,.span6,.span8,.span12{grid-column:span 12}.controls{display:block}.controls>*{margin:7px 0}}
+  </style>
+</head>
+<body>
+<header>
+  <div class="eyebrow">Local synthetic development</div>
+  <h1>DataSentinel - điều tra sai lệch có bằng chứng</h1>
+  <p>P0 và broker chuẩn hóa là đường chẩn đoán hiện hành. P2 đã tắt sau kiểm toán tính hợp lệ của nhãn; model cũ chỉ được bảo toàn làm artefact nghiên cứu. N6 vẫn tắt.</p>
+  <div class="badges"><span class="badge">Không arbitrary SQL</span><span class="badge">Không DB credential trong UI</span><span class="badge">Không hidden gold</span><span class="badge">Không deploy</span><span class="badge">Human review: 0</span></div>
+</header>
+<main>
+  <section class="grid">
+    <div class="card span4"><h2>1. Sẵn sàng</h2><div id="health" class="status">Đang kiểm tra store và broker...</div><p class="footnote">READY chỉ khi SQLite integrity và canonical broker loopback cùng sẵn sàng, đồng thời process không có biến môi trường DB credential.</p></div>
+    <div class="card span4"><h2>2. Phiên cục bộ</h2><button id="newSession">Tạo phiên điều tra</button><p id="sessionState" class="muted">Chưa có phiên. Token chỉ hiển thị trong bộ nhớ tab này.</p></div>
+    <div class="card span4"><h2>3. Ranh giới kết luận</h2><p><strong>Ranking không phải verification.</strong></p><p class="muted">Một patch phục hồi target nhưng còn alternative hoặc thiếu upstream integrity phải giữ <code>SUPPORTED_NOT_UNIQUE</code>.</p></div>
+  </section>
+
+  <section class="card">
+    <h2>Onboarding schema và contract</h2>
+    <p id="onboardingIntro" class="muted">Đang đọc mẫu metadata...</p>
+    <div class="grid">
+      <div class="span6"><h3>Quan hệ công khai</h3><div id="relations" class="scroll"></div></div>
+      <div class="span6"><h3>Metric, cohort và artifact allowlist</h3><div id="contract"></div><button id="importContract" class="secondary">Kiểm tra và đăng ký qua broker</button><p id="importState" class="muted"></p></div>
+    </div>
+    <p class="footnote">Mẫu này chỉ là <strong>PROJECT_DESIGN</strong> cho pipeline procure-to-pay mới. Broker phải catalog-check và provision PostgreSQL trước khi nó trở thành tình huống đo được.</p>
+  </section>
+
+  <section class="card">
+    <h2>Điều tra live</h2>
+    <div class="controls">
+      <div><label class="label" for="scenario">Tình huống đã được broker đăng ký</label><select id="scenario"><option>Hãy tạo phiên trước</option></select></div>
+      <div><label class="label" for="ranking">Thứ tự candidate</label><select id="ranking"><option value="P0_DETERMINISTIC">P0 deterministic - hiện hành</option></select></div>
+      <button id="run" disabled>Chạy chẩn đoán</button>
+    </div>
+    <p id="runState" class="muted">Không gửi SQL, đường dẫn file, label hoặc expected value từ trình duyệt.</p>
+  </section>
+
+  <section id="result" class="grid hidden">
+    <div class="card span4"><h2>Kết luận</h2><div id="verdict" class="metric"></div><p id="uncertainty" class="muted"></p></div>
+    <div class="card span4"><h2>KPI và cohort</h2><div id="metric" class="metric"></div><p id="cohort" class="muted"></p></div>
+    <div class="card span4"><h2>Chi phí</h2><div id="cost" class="metric"></div><p id="budget" class="muted"></p></div>
+    <div class="card span8"><h2>Lineage và impact</h2><div id="lineage" class="graph"></div><div id="impact"></div></div>
+    <div class="card span4"><h2>Alternative và giới hạn</h2><div id="alternatives"></div><div id="limitations"></div></div>
+    <div class="card span6"><h2>Candidate và ranking</h2><div id="candidates"></div></div>
+    <div class="card span6"><h2>Supporting / contradicting evidence</h2><div id="evidence"></div></div>
+    <div class="card span12"><h2>Replay, protected controls và receipts</h2><div id="replay" class="scroll"></div></div>
+    <div class="card span8"><h2>Evidence export</h2><p><a id="export" href="#">Tải JSON đã lọc theo phiên</a></p><details><summary>Xem JSON</summary><pre id="raw"></pre></details></div>
+    <div class="card span4"><h2>Ghi chú người dùng</h2><textarea id="note" maxlength="2000" placeholder="Ghi chú này là UNVERIFIED_PERSONAL_NOTE, không phải human adjudication."></textarea><button id="saveNote" class="secondary">Lưu vào phiên</button><p id="noteState" class="muted"></p></div>
+  </section>
+
+  <section class="card"><h2>Lịch sử phiên</h2><button id="refreshHistory" class="secondary" disabled>Làm mới</button><div id="history" class="scroll"><p class="muted">Chưa có kết quả.</p></div></section>
+</main>
+<script>
+const $=s=>document.querySelector(s);let sessionId='',token='',lastRecord='',onboarding=null;
+const esc=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const auth=()=>({'X-Session-ID':sessionId,'Authorization':'Bearer '+token});
+const idem=()=>crypto.randomUUID().replaceAll('-','')+Date.now();
+function textList(value,empty='Không có'){const a=Array.isArray(value)?value:[];return a.length?'<ul>'+a.map(x=>'<li>'+esc(typeof x==='object'?JSON.stringify(x):x)+'</li>').join('')+'</ul>':'<p class="muted">'+empty+'</p>'}
+async function jsonFetch(url,options={}){const r=await fetch(url,options),d=await r.json();if(!r.ok)throw Error(d.error||r.status);return d}
+async function health(){try{const d=await jsonFetch('/api/health');$('#health').className='status good';$('#health').textContent='READY - broker và store đã sẵn sàng.'}catch(e){$('#health').className='status bad';$('#health').textContent='NOT READY - '+e.message}}
+async function loadOnboarding(){onboarding=await jsonFetch('/api/onboarding/template');$('#onboardingIntro').textContent=onboarding.title_vi+' - '+onboarding.purpose_vi;$('#relations').innerHTML=onboarding.schema_profile.relations.map(r=>'<div class="candidate"><strong>'+esc(r.name)+'</strong><br><span class="muted">Key: '+esc(r.key_columns.join(' + '))+'</span><br>'+esc(r.columns.map(c=>c.name+':'+c.type+(c.nullable?'?':'')).join(', '))+'</div>').join('');const c=onboarding.contract;$('#contract').innerHTML='<p><b>'+esc(c.contract_id)+'</b> - '+esc(c.pipeline)+'</p><p>Metric: '+esc(c.metric_ids.join(', '))+'<br>Cohort: '+esc(c.cohort_fields.join(', '))+'<br>Unit/timezone: '+esc(c.unit)+' / '+esc(c.timezone)+'</p><p>Artifact: <code>'+esc(c.allowlisted_artifact_ids.join(', '))+'</code></p>'}
+async function loadScenarios(){const d=await jsonFetch('/api/scenarios',{headers:auth()});const rows=d.scenarios||d.registered_artifacts||[];$('#scenario').innerHTML='';for(const row of rows){const handle=row.scenario_handle||row.incident_handle||row.handle;if(!handle)continue;const option=document.createElement('option');option.value=handle;option.textContent=(row.title_vi||row.title||handle)+' - '+(row.pipeline||'pipeline chưa khai báo');$('#scenario').appendChild(option)}$('#run').disabled=!$('#scenario').options.length}
+$('#newSession').onclick=async()=>{try{const d=await jsonFetch('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});sessionId=d.session_id;token=d.token;$('#sessionState').textContent='Phiên '+sessionId+' đã được lưu; raw token không được ghi SQLite.';$('#refreshHistory').disabled=false;await loadScenarios()}catch(e){$('#sessionState').textContent='Lỗi: '+e.message}};
+$('#importContract').onclick=async()=>{if(!sessionId){$('#importState').textContent='Hãy tạo phiên trước.';return}$('#importContract').disabled=true;try{const d=await jsonFetch('/api/onboarding/import',{method:'POST',headers:{...auth(),'Content-Type':'application/json','Idempotency-Key':idem()},body:JSON.stringify({dataset_id:onboarding.dataset_id,version:onboarding.version,source_kind:onboarding.source_kind,schema_profile:onboarding.schema_profile,contract:onboarding.contract,mappings:onboarding.mappings})});$('#importState').textContent='Broker đã trả về record '+d.record_id+'. Đây chưa tự động là bằng chứng scenario đã provision.';await loadScenarios();await showHistory()}catch(e){$('#importState').textContent='Không đăng ký: '+e.message}finally{$('#importContract').disabled=false}};
+function renderResult(record){const d=record.result?.broker_result||{},verdict=d.verdict||d.status||'UNKNOWN';$('#result').classList.remove('hidden');$('#verdict').innerHTML='<strong>'+esc(verdict)+'</strong><span>'+esc(d.detection?.status||'Detection UNKNOWN')+'</span>';$('#uncertainty').textContent=typeof d.uncertainty==='string'?d.uncertainty:JSON.stringify(d.uncertainty||{});$('#metric').innerHTML='<strong>'+esc(d.metric?.observed_value??'N/A')+'</strong><span>'+esc(d.metric?.metric_id||'metric chưa khai báo')+' '+esc(d.metric?.unit||'')+'</span>';$('#cohort').textContent='Cohort: '+JSON.stringify(d.metric?.cohort||d.contract?.cohort||'N/A');const cost=d.cost||{};$('#cost').innerHTML='<strong>'+esc(cost.physical_sql??cost.sql_count??'N/A')+'</strong><span>physical SQL; '+esc(cost.elapsed_ms??'N/A')+' ms</span>';$('#budget').textContent='Budget: '+JSON.stringify(d.budget||{});const nodes=Array.isArray(d.lineage?.nodes)?d.lineage.nodes:[];$('#lineage').innerHTML=nodes.length?nodes.map((n,i)=>'<div class="node '+(n.highlighted?'focus':'')+'">'+esc(n.label||n.id||n)+'</div>'+(i<nodes.length-1?'<span class="arrow">→</span>':'')).join(''):'<p class="muted">Lineage không có trong response.</p>';$('#impact').innerHTML='<h3>Impact</h3><pre>'+esc(JSON.stringify(d.impact||{},null,2))+'</pre>';$('#alternatives').innerHTML=textList(d.alternatives,'Không có alternative được broker công bố.');$('#limitations').innerHTML='<h3>Giới hạn</h3>'+textList(d.limitations);const candidates=Array.isArray(d.candidates)?d.candidates:[];$('#candidates').innerHTML=candidates.map((c,i)=>'<div class="candidate '+(c.selected?'selected':'')+'"><b>'+(i+1)+'. '+esc(c.candidate_id||c.id||'candidate')+'</b><br>'+esc(c.mechanism||'mechanism UNKNOWN')+'<br><span class="muted">'+esc(c.assessment||c.status||c.support_status||'')+'</span></div>').join('')||'<p class="muted">Không có candidate công khai.</p>';$('#evidence').innerHTML='<h3>Ủng hộ</h3>'+textList(d.supporting_evidence||d.evidence?.supporting)+'<h3>Mâu thuẫn</h3>'+textList(d.contradicting_evidence||d.evidence?.contradicting);$('#replay').innerHTML='<pre>'+esc(JSON.stringify({replay:d.replay,controls:d.controls,receipts:d.receipts,receipt_ids:d.receipt_ids},null,2))+'</pre>';$('#raw').textContent=JSON.stringify(record,null,2);lastRecord=record.record_id;$('#export').href='/api/export/'+encodeURIComponent(lastRecord);$('#export').onclick=async e=>{e.preventDefault();const r=await fetch(e.currentTarget.href,{headers:auth()});if(!r.ok){alert('Export thất bại');return}const blob=await r.blob(),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=lastRecord+'-evidence.json';a.click();URL.revokeObjectURL(a.href)}}
+$('#run').onclick=async()=>{if(!sessionId)return;$('#run').disabled=true;$('#runState').textContent='Đang chờ canonical broker; timeout tối đa 30 giây...';try{const d=await jsonFetch('/api/diagnose',{method:'POST',headers:{...auth(),'Content-Type':'application/json','Idempotency-Key':idem()},body:JSON.stringify({scenario_handle:$('#scenario').value,ranking_mode:$('#ranking').value})});renderResult(d);$('#runState').textContent='Đã lưu kết quả theo phiên. Broker, không phải UI/ranker, cấp verdict.';await showHistory()}catch(e){$('#runState').textContent='Không có verdict: '+e.message}finally{$('#run').disabled=false}};
+$('#saveNote').onclick=async()=>{if(!lastRecord)return;try{const d=await jsonFetch('/api/results/'+encodeURIComponent(lastRecord)+'/notes',{method:'POST',headers:{...auth(),'Content-Type':'application/json'},body:JSON.stringify({note:$('#note').value})});$('#noteState').textContent=d.status+' - không phải xác nhận reviewer độc lập.'}catch(e){$('#noteState').textContent='Lỗi: '+e.message}};
+async function showHistory(){if(!sessionId)return;try{const d=await jsonFetch('/api/history',{headers:auth()});$('#history').innerHTML=d.results.length?'<table><thead><tr><th>Record</th><th>Thao tác</th><th>Thời gian</th><th>Hash</th></tr></thead><tbody>'+d.results.map(r=>'<tr><td>'+esc(r.record_id)+'</td><td>'+esc(r.operation)+'</td><td>'+esc(r.created_at_utc)+'</td><td><code>'+esc(r.result_sha256.slice(0,16))+'</code></td></tr>').join('')+'</tbody></table>':'<p class="muted">Chưa có kết quả.</p>'}catch(e){$('#history').textContent=e.message}}
+$('#refreshHistory').onclick=showHistory;health();loadOnboarding().catch(e=>$('#onboardingIntro').textContent=e.message);
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+﻿services:
+  batch13-prereview-mvp:
+    build:
+      context: .
+      dockerfile: docker/batch09/Dockerfile.mvp-batch13-prereview
+    environment:
+      DS_BROKER_URL: http://batch13-broker:8080
+      DS_PUBLIC_BUNDLE: /workspace/data/public_incidents.json
+      DS_BROKER_CLIENT_SECRET_FILE: /run/secrets/batch11_broker_client_secret
+      DS_MVP_STORE_PATH: /workspace/state/results.sqlite3
+      DS_MVP_PORT: "8081"
+      DS_MVP_INDEX_FILE: index_batch13.html
+    secrets: [batch11_broker_client_secret]
+    networks: [batch09_runtime_net, prereview_mvp_host]
+    ports: ["127.0.0.1:18083:8081"]
+    volumes:
+      - ./data/derived/ds_rca_v7_batch13/public_incidents.json:/workspace/data/public_incidents.json:ro
+      - ./.state/batch13-prereview-mvp:/workspace/state
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+networks:
+  prereview_mvp_host: {}

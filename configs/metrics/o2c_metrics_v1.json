@@ -1,0 +1,16 @@
+{
+  "contract_set": "o2c_metrics",
+  "version": "1.0.0",
+  "status": "PROJECT_DESIGN",
+  "currency": "integer_cents_source_currency",
+  "cohort": {"status": "delivered", "time_basis": "order_purchase_month", "timezone": "source_snapshot_unspecified"},
+  "metrics": [
+    {"id":"M01","definition":"Distinct delivered order count","grain":"order","unit":"orders","sources":["orders.order_id","orders.status","orders.purchase_date"],"joins":[],"null_semantics":"required columns reject null","exceptions":["canceled and non-delivered excluded"],"invariants":["count equals eligible distinct order ids"],"related":["M02","M03","M04","M05"],"reference":"research/reference/o2c_reference.py:sql_reference"},
+    {"id":"M02","definition":"Delivered-order item value excluding freight","grain":"order_item","unit":"cents; source currency","sources":["orders","order_items.price_cents"],"joins":["orders 1:N order_items; preaggregate child at order grain"],"null_semantics":"unknown if eligible item price is null","exceptions":[],"invariants":["each composite item key contributes once"],"related":["M03"],"reference":"research/reference/o2c_reference.py"},
+    {"id":"M03","definition":"Delivered-order merchandise plus freight","grain":"order_item","unit":"cents; source currency","sources":["orders","order_items.price_cents","order_items.freight_cents"],"joins":["orders 1:N order_items; preaggregate child"],"null_semantics":"unknown if price or freight is null","exceptions":[],"invariants":["M03=M02+eligible freight"],"related":["M02","M04"],"reference":"research/reference/o2c_reference.py"},
+    {"id":"M04","definition":"Recorded payment value for delivered-order cohort","grain":"payment_record","unit":"cents; source currency","sources":["orders","order_payments.payment_cents"],"joins":["orders 1:N order_payments; preaggregate child"],"null_semantics":"unknown if payment value null","exceptions":["not accounting revenue or confirmed cash settlement"],"invariants":["each composite payment key contributes once"],"related":["M03","M05"],"reference":"research/reference/o2c_reference.py"},
+    {"id":"M05","definition":"Recorded payment record count for delivered-order cohort","grain":"payment_record","unit":"records","sources":["orders","order_payments"],"joins":["orders 1:N order_payments"],"null_semantics":"zero only when absence is observable","exceptions":["multiple payments per order are valid"],"invariants":["composite payment key unique"],"related":["M04"],"reference":"research/reference/o2c_reference.py"}
+  ],
+  "evidence_sources": ["S03","S14","S19"],
+  "disclaimer": "Operational analytics metrics; not accounting revenue or settled cash."
+}

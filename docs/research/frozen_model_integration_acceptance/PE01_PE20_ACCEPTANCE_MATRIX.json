@@ -1,0 +1,164 @@
+{
+  "claim_status": "MEASURED",
+  "finite_program_closed_after_handover": true,
+  "items": [
+    {
+      "evidence": "HISTORICAL_PRESERVATION_AUDIT (source run)",
+      "id": "PE01",
+      "item": "Bảo toàn lịch sử/frozen",
+      "note": "Không sửa model, frozen run, pilot hoặc adverse result.",
+      "status": "PASS_IN_SCOPE"
+    },
+    {
+      "evidence": "MODEL_ACTION_AUTHORIZATION.json; test_final_gate_authority.py",
+      "id": "PE02",
+      "item": "Gate authority chống giả mạo",
+      "note": "Issuer/store/hash/revision/evidence/action được bind; fit/verdict/pilot bị từ chối.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "PRE_EXECUTION_PREFLIGHT.json",
+      "id": "PE03",
+      "item": "Hash P1/P2 frozen",
+      "note": "P1 8c92…626f; P2 de98…864b.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "frozen_ranker_v1.py; test_frozen_ranker_v1.py",
+      "id": "PE04",
+      "item": "Feature compatibility/leakage",
+      "note": "Đúng 16 feature pre-replay; hidden/post-replay fields không ảnh hưởng.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "P0_P1_P2_CANONICAL_RUNTIME_EVALUATION.json",
+      "id": "PE05",
+      "item": "P0/P1/P2 canonical runtime",
+      "note": "36 broker call, 135 SQL; final diagnosis đúng 12/12 mỗi phương pháp.",
+      "status": "PASS_CONTROL_SCOPE"
+    },
+    {
+      "evidence": "LOCKED_RUNTIME_OUTPUTS.json",
+      "id": "PE06",
+      "item": "P0/broker giữ verification",
+      "note": "Ranker chỉ reorder; không tạo verdict.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "N1_BUSINESS_AWARE_PREDICTION_LOCK.json",
+      "id": "PE07",
+      "item": "N1 business-aware ablation",
+      "note": "Không dùng family prior; business-aware và technical cùng top-1 6/8.",
+      "status": "PASS_NO_GAIN"
+    },
+    {
+      "evidence": "N2_DENOMINATOR_CORRECTION_01.json",
+      "id": "PE08",
+      "item": "N2 exact localization",
+      "note": "Mẫu số đúng là 8 positive identifiable; P0/P1 6/8, P2 7/8.",
+      "status": "PASS_WITH_CORRECTION"
+    },
+    {
+      "evidence": "N3_PROTECTED_KPI_HARMFUL_CORRECTION_01.json",
+      "id": "PE09",
+      "item": "N3 protected-KPI harmful control",
+      "note": "6/6 target recovered nhưng protected KPI fail; 0 broker verdict cho harmful controls.",
+      "status": "PASS_WITH_CORRECTION"
+    },
+    {
+      "evidence": "N1_N6_FULL_SCOPE_ACCEPTANCE.json",
+      "id": "PE10",
+      "item": "N4 ambiguous-equivalent",
+      "note": "2/2 distinct latent cause trả SUPPORTED_NOT_UNIQUE; không claim universal equivalence.",
+      "status": "PASS_CONTROL_SCOPE"
+    },
+    {
+      "evidence": "MODEL_ACTION_AUTHORIZATION.json",
+      "id": "PE11",
+      "item": "N5 frozen ranking models",
+      "note": "Không fit/update trong chương trình này.",
+      "status": "PASS_RANKING_ONLY"
+    },
+    {
+      "evidence": "N6_LIVE_PROBE_POLICY_EVALUATION.json",
+      "id": "PE12",
+      "item": "N6 live probe policies",
+      "note": "Adaptive 8/8 positive với 49 SQL; greedy P2 7/8 với 24 SQL; product tắt.",
+      "status": "PASS_DEVELOPMENT_ONLY"
+    },
+    {
+      "evidence": "BROWSER_E2E_ACTUAL.json",
+      "id": "PE13",
+      "item": "Controlled onboarding",
+      "note": "Hai cấu trúc, catalog thật; profile server-reviewed, tái dùng exposed rows, không nhận SQL.",
+      "status": "PASS_LIMITED_SCOPE"
+    },
+    {
+      "evidence": "BROWSER_E2E_ACTUAL.json",
+      "id": "PE14",
+      "item": "Browser/security/E2E",
+      "note": "18/18, 3 screenshot, loopback-only.",
+      "status": "PASS"
+    },
+    {
+      "evidence": "PRODUCT_CRASH_RECONCILIATION.json",
+      "id": "PE15",
+      "item": "Session/crash/reconciliation",
+      "note": "10/10 process replacement; không claim distributed exactly-once.",
+      "status": "PASS_LOCAL_SCOPE"
+    },
+    {
+      "evidence": "N3 controls; /api/impact",
+      "id": "PE16",
+      "item": "Impact Analysis",
+      "note": "Synthetic recovery measured; external/live business impact chưa đo.",
+      "status": "PARTIAL"
+    },
+    {
+      "evidence": "REVIEWER_STAGE1_PACKET.md",
+      "id": "PE17",
+      "item": "Independent human review",
+      "note": "Reviewer count = 0; không tự tạo phản hồi.",
+      "status": "BLOCKED"
+    },
+    {
+      "evidence": "FINAL_REPORT.md",
+      "id": "PE18",
+      "item": "B-I independent custody",
+      "note": "Không có custodian độc lập.",
+      "status": "BLOCKED"
+    },
+    {
+      "evidence": "OFFICE_ARTIFACT_STATUS.json",
+      "id": "PE19",
+      "item": "Word/PowerPoint",
+      "note": "Không có LibreOffice/Office/@oai artifact renderer; PDF + storyboard được bàn giao.",
+      "status": "BLOCKED_TOOLCHAIN"
+    },
+    {
+      "evidence": "manifest.json; external handover receipt",
+      "id": "PE20",
+      "item": "Git checkpoint/ZIP",
+      "note": "Hoàn tất sau regression, commit, tag và ZIP kiểm toán.",
+      "status": "READY_FOR_HANDOVER"
+    }
+  ],
+  "no_new_program_auto_opened": true,
+  "run_id": "20261206_frozen_model_integration_acceptance_01",
+  "schema_version": "datasentinel-frozen-model-acceptance-matrix-1.0.0",
+  "summary": {
+    "BLOCKED": 2,
+    "BLOCKED_TOOLCHAIN": 1,
+    "PARTIAL": 1,
+    "PASS": 5,
+    "PASS_CONTROL_SCOPE": 2,
+    "PASS_DEVELOPMENT_ONLY": 1,
+    "PASS_IN_SCOPE": 1,
+    "PASS_LIMITED_SCOPE": 1,
+    "PASS_LOCAL_SCOPE": 1,
+    "PASS_NO_GAIN": 1,
+    "PASS_RANKING_ONLY": 1,
+    "PASS_WITH_CORRECTION": 2,
+    "READY_FOR_HANDOVER": 1
+  }
+}

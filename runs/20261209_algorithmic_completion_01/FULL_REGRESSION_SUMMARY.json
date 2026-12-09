@@ -1,0 +1,12 @@
+{
+  "claim_status": "MEASURED",
+  "command": "python -m pytest -q --junitxml=runs/20261209_algorithmic_completion_01/FULL_REGRESSION.xml",
+  "errors": 0,
+  "failures": 0,
+  "passed": 688,
+  "schema_version": "datasentinel-full-regression-summary-1.0.0",
+  "skipped": 32,
+  "status": "PASS",
+  "tests": 720,
+  "wall_seconds_from_junit": 59.865
+}

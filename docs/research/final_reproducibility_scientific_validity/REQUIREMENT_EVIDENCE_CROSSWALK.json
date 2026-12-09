@@ -1,0 +1,127 @@
+{
+  "claim_status": "MEASURED",
+  "requirements": [
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/REPRODUCIBILITY_BUNDLE_RECEIPT.json",
+      "id": "FR-01",
+      "requirement": "Raw-byte reproducibility bundle",
+      "status": "PASS"
+    },
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/CLEAN_SETUP_REPRODUCIBILITY_ACTUAL.json",
+      "id": "FR-02",
+      "requirement": "Clean authorization/model/broker setup",
+      "status": "PASS"
+    },
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/EXACT_CAUSE_EVALUATOR_AUDIT.json",
+      "id": "FR-03",
+      "requirement": "Exact-cause evaluator separation",
+      "status": "PASS"
+    },
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/N3_MATCHED_ACTUAL_VERIFIER_CONTROLS.json",
+      "id": "FR-04",
+      "requirement": "N3 harmful actual verifier controls",
+      "status": "PASS_IN_SCOPE"
+    },
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/N4_DISTINCT_HISTORY_CANONICAL_CONTROLS.json",
+      "id": "FR-05",
+      "requirement": "N4 distinct causal histories",
+      "status": "PARTIAL"
+    },
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/N6_EQUAL_BUDGET_EVALUATION.json",
+      "id": "FR-06",
+      "requirement": "N6 equal SQL budgets",
+      "status": "PARTIAL_PRODUCT_OFF"
+    },
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/PRODUCT_NEW_STRUCTURE_ACCEPTANCE.json",
+      "id": "FR-07",
+      "requirement": "Two new product structures",
+      "status": "PASS_IN_SCOPE"
+    },
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/PRODUCT_BROWSER_E2E_ACTUAL.json",
+      "id": "FR-08",
+      "requirement": "Actual downstream impact evidence",
+      "status": "PASS_IN_SCOPE"
+    },
+    {
+      "evidence_path": "tests/test_frozen_ranker_v1.py",
+      "id": "FR-09",
+      "requirement": "Model failure P0 fallback",
+      "status": "PASS"
+    },
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/PRODUCT_BROWSER_E2E_ACTUAL.json",
+      "id": "FR-10",
+      "requirement": "Browser E2E",
+      "status": "PASS"
+    },
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/PRODUCT_CRASH_RECONCILIATION.json",
+      "id": "FR-11",
+      "requirement": "Crash/idempotency",
+      "status": "PASS_LOCAL_COMPLETED_REQUEST"
+    },
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/D0_B1_B2_B3_B4_P0_P1_P2_MATRIX.json",
+      "id": "FR-12",
+      "requirement": "D0/B1/B2/B3/B4/P0/P1/P2 matrix",
+      "status": "PASS_WITH_SEPARATE_DENOMINATORS"
+    },
+    {
+      "evidence_path": "runs/20261206_structural_diversity_r3_recovery_01/FINAL_GATE_DECISION.json",
+      "id": "FR-13",
+      "requirement": "Preserve 73 groups; no new benchmark",
+      "status": "PASS"
+    },
+    {
+      "evidence_path": "research/protocol/final_reproducibility_scientific_validity_01.json",
+      "id": "FR-14",
+      "requirement": "No model update/pilot/R4/deploy/push",
+      "status": "PASS"
+    },
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/REGRESSION_REPORT.json",
+      "id": "FR-15",
+      "requirement": "Regression",
+      "status": "PASS"
+    },
+    {
+      "evidence_path": "docs/research/final_reproducibility_scientific_validity/REVIEWER_STAGE1_PACKET.md",
+      "id": "FR-16",
+      "requirement": "Human review",
+      "status": "BLOCKED_ZERO_RESPONSES"
+    },
+    {
+      "evidence_path": "docs/research/final_reproducibility_scientific_validity/REVIEWER_STAGE1_PACKET.md",
+      "id": "FR-17",
+      "requirement": "Independent custody",
+      "status": "BLOCKED_NO_CUSTODIAN"
+    },
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/OFFICE_ARTIFACT_STATUS.json",
+      "id": "FR-18",
+      "requirement": "Word/PPTX",
+      "status": "BLOCKED_TOOLCHAIN"
+    },
+    {
+      "evidence_path": "dist/DataSentinel_final_reproducibility_scientific_validity_report.pdf",
+      "id": "FR-19",
+      "requirement": "PDF/report/demo packet",
+      "status": "PASS"
+    },
+    {
+      "evidence_path": "runs/20261207_final_reproducibility_scientific_validity_01/HANDOVER_MANIFEST.json",
+      "id": "FR-20",
+      "requirement": "Git checkpoint + Technical ZIP",
+      "status": "PASS_COMMIT_BOUND_TECHNICAL_ZIP_VALIDATED"
+    }
+  ],
+  "run_id": "20261207_final_reproducibility_scientific_validity_01",
+  "schema_version": "datasentinel-final-requirement-evidence-crosswalk-1.0.0"
+}

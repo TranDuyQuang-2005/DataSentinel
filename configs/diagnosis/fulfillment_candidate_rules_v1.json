@@ -1,0 +1,26 @@
+{
+  "schema_version": "1.0.0",
+  "contract": "fulfillment_metrics@1.0.0",
+  "count_metric": "FM01",
+  "metric_set": ["FM01", "FM02", "FM03"],
+  "groups": [
+    {
+      "name": "package",
+      "metrics": ["FM02"],
+      "target_node": "table:ops.packages",
+      "artifact": "ops.packages",
+      "location": "shipment-package business key",
+      "duplicate_profile_key": "duplicate_package_keys"
+    },
+    {
+      "name": "allocation",
+      "metrics": ["FM03"],
+      "target_node": "table:billing.invoice_allocations",
+      "artifact": "billing.invoice_allocations",
+      "location": "invoice-shipment allocation key",
+      "duplicate_profile_key": "duplicate_allocation_keys"
+    }
+  ],
+  "filter_location": "shipment eligibility predicate",
+  "grain_location": "weekly shipment aggregation grain"
+}

@@ -1,0 +1,19 @@
+{
+  "N1": {
+    "denominator": 2,
+    "interpretation": "Limited within-world support; not a generalization or superiority estimate.",
+    "method": "Compare technical-only incomplete inventory with complete business key inventory on the N4 multi-fault world.",
+    "technical_only_identified": 1,
+    "technical_plus_business_identified": 2
+  },
+  "N2": {
+    "candidate_identity_denominator": 4,
+    "candidate_identity_numerator": 4,
+    "exact_verified_worlds": 1,
+    "identifiable_worlds": 2,
+    "method": "Oracle-blind candidate-set recall over the two identifiable N4 worlds."
+  },
+  "claim_status": "MEASURED_EXPOSED_SYNTHETIC_DEVELOPMENT",
+  "schema_version": "datasentinel-n1-n2-supported-scope-1.0.0",
+  "status": "PARTIAL"
+}

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>DataSentinel — Unified Live Product</title>
+  <style>
+    :root{color-scheme:dark;--ink:#eaf4f7;--muted:#9bb4c2;--panel:#102433;--line:#2d4d60;--teal:#61ddc9;--amber:#ffd166;--bg:#07131e}
+    *{box-sizing:border-box}body{font-family:Inter,Segoe UI,system-ui,sans-serif;margin:0;background:linear-gradient(160deg,#06111b,#0a1d2b);color:var(--ink)}
+    main{max-width:1180px;margin:auto;padding:28px}.hero{display:grid;grid-template-columns:1.5fr .7fr;gap:18px;align-items:start}.card{background:rgba(16,36,51,.94);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 12px 34px #0005}
+    h1{color:var(--teal);font-size:clamp(30px,5vw,55px);line-height:1;margin:14px 0}h2{margin:0 0 12px}p{line-height:1.55}.warn{color:var(--amber)}.muted{color:var(--muted)}
+    button,select{padding:10px 14px;margin:5px;border:1px solid #4b7c8f;border-radius:9px;background:#163b4a;color:var(--ink);font-weight:700}button:hover{border-color:var(--teal)}button.primary{background:var(--teal);color:#06131b;border-color:var(--teal)}button:disabled{opacity:.45}
+    .badges{display:flex;gap:8px;flex-wrap:wrap}.badge{padding:5px 9px;border-radius:999px;background:#1b4654;border:1px solid #376678;font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+    pre{white-space:pre-wrap;overflow:auto;max-height:620px;background:#05101a;border:1px solid #213d4f;padding:16px;border-radius:10px;font-size:12px}.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.step{padding:8px;text-align:center;border-radius:8px;background:#0b1a25;color:var(--muted);font-size:12px}.step.on{background:#1b5251;color:#dffff8}
+    @media(max-width:800px){.hero,.grid{grid-template-columns:1fr}.steps{grid-template-columns:repeat(2,1fr)}main{padding:16px}}
+  </style>
+</head>
+<body><main>
+  <div class="hero"><div><p class="muted">BCRV/P0 · N1–N6 preserved</p><h1>DataSentinel</h1><p>Luồng chẩn đoán dữ liệu có bằng chứng: đăng ký → phát hiện → sinh candidate → broker xác minh → Impact Analysis.</p></div>
+  <div class="card"><div class="badges"><span class="badge">P0 xác minh</span><span class="badge">P1/P2 ranking-only</span><span class="badge">N6 OFF</span><span class="badge">Local only</span></div></div></div>
+
+  <p id="scope" class="warn">Đang kiểm tra chế độ…</p>
+  <div class="steps" id="steps"><div class="step">1 Đăng ký</div><div class="step">2 Scan</div><div class="step">3 Candidate</div><div class="step">4 Chẩn đoán</div><div class="step">5 Impact</div><div class="step">6 Export</div></div>
+
+  <div class="grid">
+    <section class="card"><h2>1. Cấu trúc dữ liệu</h2>
+      <button data-id="PRC2-REG-SERVICE" data-live="ULCP-REG-SERVICE">Service composite</button>
+      <button data-id="PRC2-REG-EVENT" data-live="ULCP-REG-EVENT">Invoice events</button>
+      <p id="selection" class="muted">Chưa chọn đăng ký.</p>
+    </section>
+    <section class="card" id="live-controls" hidden><h2>2. Ca acceptance an toàn</h2>
+      <label for="scenario">Action handle</label><select id="scenario"></select><br>
+      <label for="method">Thứ tự điều tra</label><select id="method"><option>P0</option><option>P1</option><option>P2</option></select>
+      <button id="run-live" class="primary" disabled>Chạy luồng live</button>
+      <p class="muted">Browser không gửi SQL, credential, reference SQL hoặc nhãn riêng.</p>
+    </section>
+  </div>
+
+  <section class="card"><h2>Kết quả</h2><p id="status">Đang tải…</p><pre id="result">Chưa có kết quả.</pre></section>
+  <section class="card"><h2>Phạm vi N4 và Impact</h2><pre id="capabilities">Đang tải capability matrix…</pre></section>
+  <section class="card"><h2>Giới hạn công bố</h2><ul id="limits"></ul></section>
+</main>
+<script>
+const result=document.querySelector('#result'),statusEl=document.querySelector('#status'),limits=document.querySelector('#limits');
+const scenario=document.querySelector('#scenario'),method=document.querySelector('#method'),run=document.querySelector('#run-live');
+const steps=[...document.querySelectorAll('.step')];let meta=null,selected=null,session=null;
+const show=(value)=>{result.textContent=JSON.stringify(value,null,2)};
+const requestId=(suffix)=>`UI-${Date.now()}-${suffix}-${Math.random().toString(16).slice(2)}`;
+async function jsonFetch(url,options={}){const response=await fetch(url,options);const value=await response.json();if(!response.ok)throw new Error(value.error||`HTTP_${response.status}`);return value}
+async function live(action,body){return jsonFetch('/api/live',{method:'POST',headers:{'Content-Type':'application/json','X-DataSentinel-Session':session.session_id,'X-DataSentinel-Token':session.session_token},body:JSON.stringify({action,request_id:requestId(action),...body})})}
+function step(n){steps.forEach((x,i)=>x.classList.toggle('on',i<n))}
+function configureScenarios(){scenario.innerHTML='';const handles=(meta.action_handles||{})[selected]||[];handles.forEach(h=>{const o=document.createElement('option');o.value=h;o.textContent=h;scenario.append(o)});run.disabled=!handles.length}
+fetch('/api/evidence').then(r=>r.json()).then(x=>{meta=x;document.querySelector('#scope').textContent=x.live_execution_endpoint?'MEASURED — local exposed synthetic live acceptance; không phải deployment/pilot độc lập.':'MEASURED — artefact synthetic đã ghi; không chạy lại PostgreSQL.';statusEl.textContent=`${x.registrations.length} đăng ký khả dụng`;x.limitations.forEach(v=>{const li=document.createElement('li');li.textContent=v;limits.append(li)});document.querySelector('#capabilities').textContent=JSON.stringify({n4:x.n4_capabilities||{status:'NOT_EXPOSED_IN_RECORDED_MODE'},impact_status_inventory:x.impact_status_inventory||[]},null,2);document.querySelector('#live-controls').hidden=!x.live_execution_endpoint}).catch(e=>statusEl.textContent=e.message);
+document.querySelectorAll('button[data-id]').forEach(b=>b.onclick=async()=>{try{if(meta.live_execution_endpoint){selected=b.dataset.live;document.querySelector('#selection').textContent=selected;configureScenarios();show({registration_id:selected,status:'READY_FOR_SAFE_HANDLE_WORKFLOW'});return}const x=await jsonFetch('/api/select',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({registration_id:b.dataset.id})});show(x);statusEl.textContent='Đã mở bằng chứng lịch sử.'}catch(e){show({error:e.message})}});
+run.onclick=async()=>{run.disabled=true;step(0);try{if(!selected)throw new Error('REGISTRATION_REQUIRED');statusEl.textContent='Đang chạy PostgreSQL read-only…';await jsonFetch('/api/provision',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({registration_id:selected,action_handle:scenario.value})});session=await jsonFetch('/api/session',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'});const registration=await live('REGISTER',{registration_id:selected});step(1);const scanned=await live('SCAN',{registration_id:selected});step(2);const incidentId=scanned.incident.incident_id;const candidates=await live('GENERATE_CANDIDATES',{incident_id:incidentId});step(3);const diagnosis=await live('DIAGNOSE',{incident_id:incidentId,method:method.value});step(4);const impact=await live('MEASURE_IMPACT',{incident_id:incidentId});step(5);const exported=await live('EXPORT_EVIDENCE',{incident_id:incidentId});step(6);show({registration,scanned,candidates,diagnosis,impact,exported});statusEl.textContent='Luồng live hoàn tất; kết quả gắn snapshot/receipt.'}catch(e){show({error:e.message});statusEl.textContent='Fail closed: '+e.message}finally{run.disabled=false}};
+</script></body></html>

@@ -1,0 +1,97 @@
+name: datasentinel-independent-engine-custody
+
+# This is an owner/custodian handoff template.  The measured rehearsal is run
+# by scripts/run_independent_engine_v1_gate_b.py with ephemeral canary secrets.
+# No real label, reference, signing key, or database credential belongs here.
+x-boundary-defaults: &boundary-defaults
+  build:
+    context: ../..
+    dockerfile: deploy/independent_engine_v1_custody/Dockerfile
+  read_only: true
+  tmpfs: [/tmp:rw,noexec,nosuid,size=16m]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  user: "65532:65532"
+  pids_limit: 64
+  mem_limit: 128m
+  cpus: 0.5
+  restart: "no"
+
+services:
+  runtime-boundary:
+    <<: *boundary-defaults
+    environment:
+      DS_BOUNDARY_ROLE: runtime
+      DS_ALLOWED_PATHS: '["/mnt/public/public_contract.json","/run/secrets/runtime_identity"]'
+      DS_FORBIDDEN_PATHS: '["/run/secrets/broker_credential","/custody/vault/reference_commitment.json","/custody/evaluator/private_labels.json","/run/secrets/evaluator_credential","/workspace/research/private","/workspace/reference_sql"]'
+      DS_EXPECTED_CODE_FILES: '["__init__.py","compiler.py","public.py"]'
+    secrets: [runtime_identity]
+    volumes:
+      - ${IEV1_CUSTODY_ROOT:?set IEV1_CUSTODY_ROOT}/public:/mnt/public:ro
+      - ../../research/independent_engine_v1/__init__.py:/opt/role-code/__init__.py:ro
+      - ../../research/independent_engine_v1/public.py:/opt/role-code/public.py:ro
+      - ../../research/independent_engine_v1/compiler.py:/opt/role-code/compiler.py:ro
+    networks: [runtime_broker]
+
+  broker-boundary:
+    <<: *boundary-defaults
+    environment:
+      DS_BOUNDARY_ROLE: broker
+      DS_ALLOWED_PATHS: '["/mnt/public/public_contract.json","/run/secrets/broker_credential"]'
+      DS_FORBIDDEN_PATHS: '["/run/secrets/runtime_identity","/custody/vault/reference_commitment.json","/custody/evaluator/private_labels.json","/run/secrets/evaluator_credential","/workspace/research/private"]'
+      DS_EXPECTED_CODE_FILES: '["__init__.py","broker.py","compiler.py","public.py","trust.py"]'
+    secrets: [broker_credential]
+    volumes:
+      - ${IEV1_CUSTODY_ROOT:?set IEV1_CUSTODY_ROOT}/public:/mnt/public:ro
+      - ../../research/independent_engine_v1/__init__.py:/opt/role-code/__init__.py:ro
+      - ../../research/independent_engine_v1/public.py:/opt/role-code/public.py:ro
+      - ../../research/independent_engine_v1/compiler.py:/opt/role-code/compiler.py:ro
+      - ../../research/independent_engine_v1/trust.py:/opt/role-code/trust.py:ro
+      - ../../research/independent_engine_v1/broker.py:/opt/role-code/broker.py:ro
+    networks: [runtime_broker, broker_vault]
+
+  custodian-boundary:
+    <<: *boundary-defaults
+    environment:
+      DS_BOUNDARY_ROLE: custodian
+      DS_ALLOWED_PATHS: '["/mnt/public/public_contract.json","/run/secrets/custodian_credential","/custody/vault/reference_commitment.json"]'
+      DS_FORBIDDEN_PATHS: '["/run/secrets/runtime_identity","/run/secrets/broker_credential","/custody/evaluator/private_labels.json","/run/secrets/evaluator_credential","/workspace/research/private"]'
+      DS_EXPECTED_CODE_FILES: '[]'
+    secrets: [custodian_credential]
+    volumes:
+      - ${IEV1_CUSTODY_ROOT:?set IEV1_CUSTODY_ROOT}/public:/mnt/public:ro
+      - ${IEV1_CUSTODY_ROOT:?set IEV1_CUSTODY_ROOT}/vault:/custody/vault:ro
+    networks: [broker_vault, vault_evaluator]
+
+  evaluator-boundary:
+    <<: *boundary-defaults
+    environment:
+      DS_BOUNDARY_ROLE: evaluator
+      DS_ALLOWED_PATHS: '["/mnt/public/public_contract.json","/run/secrets/evaluator_credential","/custody/evaluator/private_labels.json"]'
+      DS_FORBIDDEN_PATHS: '["/run/secrets/runtime_identity","/run/secrets/broker_credential","/custody/vault/reference_commitment.json","/workspace/research/private"]'
+      DS_EXPECTED_CODE_FILES: '["__init__.py","admission.py","public.py","scoring.py","trust.py"]'
+    secrets: [evaluator_credential]
+    volumes:
+      - ${IEV1_CUSTODY_ROOT:?set IEV1_CUSTODY_ROOT}/public:/mnt/public:ro
+      - ${IEV1_CUSTODY_ROOT:?set IEV1_CUSTODY_ROOT}/evaluator:/custody/evaluator:ro
+      - ../../research/independent_engine_v1/__init__.py:/opt/role-code/__init__.py:ro
+      - ../../research/independent_engine_v1/public.py:/opt/role-code/public.py:ro
+      - ../../research/independent_engine_v1/trust.py:/opt/role-code/trust.py:ro
+      - ../../research/independent_engine_v1/admission.py:/opt/role-code/admission.py:ro
+      - ../../research/independent_engine_v1/scoring.py:/opt/role-code/scoring.py:ro
+    networks: [vault_evaluator]
+
+secrets:
+  runtime_identity:
+    file: ${IEV1_CUSTODY_ROOT:?set IEV1_CUSTODY_ROOT}/runtime/runtime_identity
+  broker_credential:
+    file: ${IEV1_CUSTODY_ROOT:?set IEV1_CUSTODY_ROOT}/broker/broker_credential
+  custodian_credential:
+    file: ${IEV1_CUSTODY_ROOT:?set IEV1_CUSTODY_ROOT}/vault/custodian_credential
+  evaluator_credential:
+    file: ${IEV1_CUSTODY_ROOT:?set IEV1_CUSTODY_ROOT}/evaluator/evaluator_credential
+
+networks:
+  runtime_broker: {internal: true}
+  broker_vault: {internal: true}
+  vault_evaluator: {internal: true}

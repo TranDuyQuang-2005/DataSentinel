@@ -1,0 +1,19 @@
+services:
+  postgres:
+    image: postgres@sha256:57c72fd2a128e416c7fcc499958864df5301e940bca0a56f58fddf30ffc07777
+    environment:
+      POSTGRES_DB: datasentinel_n4
+      POSTGRES_USER: n4_evaluator
+      POSTGRES_PASSWORD: ${DS_REPRO_DB_PASSWORD:?set DS_REPRO_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${DS_REPRO_DB_PORT:-55433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U n4_evaluator -d datasentinel_n4"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks:
+      - isolated
+
+networks:
+  isolated: {}

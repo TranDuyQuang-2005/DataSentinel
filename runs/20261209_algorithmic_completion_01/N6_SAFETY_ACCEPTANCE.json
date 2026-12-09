@@ -1,0 +1,87 @@
+{
+  "aggregates": [
+    {
+      "actual_sql_accounting_units": 15,
+      "case_count": 4,
+      "correct_abstention": 2,
+      "coverage": 2,
+      "evidence_reuse_count": 0,
+      "exact_verified_correct": 2,
+      "false_abstention": 0,
+      "false_verification": 0,
+      "policy": "FIXED_ORDER",
+      "wall_ms": 542.317
+    },
+    {
+      "actual_sql_accounting_units": 15,
+      "case_count": 4,
+      "correct_abstention": 2,
+      "coverage": 2,
+      "evidence_reuse_count": 0,
+      "exact_verified_correct": 2,
+      "false_abstention": 0,
+      "false_verification": 0,
+      "policy": "CHEAPEST_FIRST",
+      "wall_ms": 515.83
+    },
+    {
+      "actual_sql_accounting_units": 15,
+      "case_count": 4,
+      "correct_abstention": 2,
+      "coverage": 2,
+      "evidence_reuse_count": 0,
+      "exact_verified_correct": 2,
+      "false_abstention": 0,
+      "false_verification": 0,
+      "policy": "STRONG_GREEDY",
+      "wall_ms": 519.934
+    },
+    {
+      "actual_sql_accounting_units": 15,
+      "case_count": 4,
+      "correct_abstention": 2,
+      "coverage": 2,
+      "evidence_reuse_count": 0,
+      "exact_verified_correct": 2,
+      "false_abstention": 0,
+      "false_verification": 0,
+      "policy": "ADAPTIVE_P3",
+      "wall_ms": 542.605
+    }
+  ],
+  "canonical_broker_only_verdict_authority": true,
+  "claim_status": "MEASURED_EXPOSED_SYNTHETIC_DEVELOPMENT",
+  "cleanup_verified": true,
+  "controller_can_issue_verified_in_scope": false,
+  "cost_quality_decision": "NO_COST_QUALITY_ADVANTAGE",
+  "development_world_count": 4,
+  "false_unique_confirmation_total": 0,
+  "false_verification_total": 0,
+  "policy_execution_count": 16,
+  "product_enabled": false,
+  "receipt_reuse_validation": {
+    "different_snapshot_cache_miss": true,
+    "reuse_count": 1,
+    "same_binding_receipt_reused": true,
+    "sql_units_first_request": 1,
+    "sql_units_reuse_request": 0
+  },
+  "resource_ledger": {
+    "attempt_count": 122,
+    "claim_status": "MEASURED",
+    "durability_status": "PASS",
+    "post_hoc_known_attempt_count": 0,
+    "run_id": "20261209_algorithmic_completion_01",
+    "schema_version": "datasentinel-durable-sql-ledger-summary-1.0.0",
+    "sql_budget_cap": 16000,
+    "sql_used_or_reserved": 134,
+    "status_counts": {
+      "SUCCEEDED": 122
+    },
+    "unreconciled_attempt_count": 0,
+    "within_cap": true
+  },
+  "schema_version": "datasentinel-n6-safety-acceptance-1.0.0",
+  "source_integrity_pass": true,
+  "status": "PASS_SAFETY_NO_COST_QUALITY_ADVANTAGE_N6_OFF"
+}

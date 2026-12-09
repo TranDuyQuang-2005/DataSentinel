@@ -1,0 +1,80 @@
+﻿services:
+  batch10-provision:
+    build:
+      context: .
+      dockerfile: docker/batch09/Dockerfile.provision-batch10
+    environment:
+      DS_SANDBOX_ADMIN_PASSWORD: ${DS_SANDBOX_ADMIN_PASSWORD}
+      DS_BATCH09_ROLE_PASSWORD_FILE: /run/secrets/batch09_role_password
+      DS_OUTPUT_PATH: /workspace/output/development_provision.json
+    secrets: [batch09_role_password]
+    networks: [batch09_broker_db_net]
+    depends_on:
+      sandbox-db: {condition: service_healthy}
+    volumes:
+      - ./runs/20261203_batch10:/workspace/output
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+  batch09-broker:
+    environment:
+      DS_RUN_ID: 20261203_batch10_development
+    volumes:
+      - ./data/derived/ds_rca_v4_development/public_incidents.json:/workspace/data/public_incidents.json:ro
+      - ./data/derived/ds_rca_v4_development/broker_registry.json:/workspace/config/broker_registry.json:ro
+    depends_on:
+      batch10-provision: {condition: service_completed_successfully}
+
+  batch09-runtime:
+    environment:
+      DS_OUTPUT_PATH: /workspace/output/development_runtime.json
+    volumes:
+      - ./data/derived/ds_rca_v4_development/public_incidents.json:/workspace/data/public_incidents.json:ro
+      - ./runs/20261203_batch10:/workspace/output
+
+  batch09-security-audit:
+    environment:
+      DS_OUTPUT_PATH: /workspace/output/security_audit.json
+    volumes:
+      - ./runs/20261203_batch10:/workspace/output
+
+
+
+  batch10-evaluator:
+    build:
+      context: .
+      dockerfile: docker/batch09/Dockerfile.evaluator-batch10
+    environment:
+      DS_SANDBOX_ADMIN_PASSWORD: ${DS_SANDBOX_ADMIN_PASSWORD}
+      DS_PREDICTIONS: /workspace/output/development_runtime.json
+      DS_PRIVATE_LABELS: /workspace/private/labels.json
+      DS_EVALUATION_OUTPUT: /workspace/output/private_evaluation.json
+    networks: [batch09_broker_db_net]
+    volumes:
+      - ./runs/20261203_batch10:/workspace/output
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+
+
+  batch10-mvp:
+    build:
+      context: .
+      dockerfile: docker/batch09/Dockerfile.mvp-batch10
+    environment:
+      DS_BROKER_URL: http://batch09-broker:8080
+      DS_PUBLIC_BUNDLE: /workspace/data/public_incidents.json
+      DS_MVP_PORT: 8081
+    volumes:
+      - ./data/derived/ds_rca_v4_development/public_incidents.json:/workspace/data/public_incidents.json:ro
+    networks: [batch09_runtime_net, mvp_host_net]
+    ports: ["127.0.0.1:18080:8081"]
+    depends_on:
+      batch09-broker: {condition: service_healthy}
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+
+networks:
+  mvp_host_net: {}

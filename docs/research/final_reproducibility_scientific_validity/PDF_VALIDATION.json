@@ -1,0 +1,21 @@
+{
+  "claim_status": "MEASURED",
+  "file": "dist/DataSentinel_final_reproducibility_scientific_validity_report.pdf",
+  "file_size_bytes": 94270,
+  "page_count": 8,
+  "pages_rendered": 8,
+  "pages_visually_inspected": 8,
+  "pdf_sha256": "8ec3cf122faff5f07b4b73e12fa62c402793db35ea4e3a362c4ea33a4e56230d",
+  "render_engine": "PyMuPDF/fitz",
+  "render_scale": 1.5,
+  "run_id": "20261207_final_reproducibility_scientific_validity_01",
+  "schema_version": "datasentinel-pdf-visual-validation-1.0.0",
+  "status": "PASS",
+  "visual_checks": {
+    "clipped_or_overflowing_content": false,
+    "illegible_tables": false,
+    "missing_glyphs": false,
+    "page_numbering_complete": true,
+    "unexpected_blank_pages": false
+  }
+}

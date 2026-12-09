@@ -1,0 +1,347 @@
+{
+  "candidate_set_recall": {
+    "denominator": 4,
+    "numerator": 4,
+    "scope": "THREE_IDENTIFIABLE_CASES_TWO_WORLDS"
+  },
+  "claim_status": "MEASURED_EXPOSED_SYNTHETIC_DEVELOPMENT",
+  "cleanup_verified": true,
+  "correct_abstention": 1,
+  "correct_ambiguity": 1,
+  "coverage": {
+    "exact_verified": 1,
+    "identifiable_cause_set_denominator": 2
+  },
+  "development_world_count": 4,
+  "exact_cause_set_match": 1,
+  "exact_verified_cause_set_correct": 1,
+  "false_abstention": 1,
+  "false_unique_confirmation": 0,
+  "false_verification": 0,
+  "resource_ledger": {
+    "attempt_count": 39,
+    "claim_status": "MEASURED",
+    "durability_status": "PASS",
+    "post_hoc_known_attempt_count": 0,
+    "run_id": "20261209_algorithmic_completion_01",
+    "schema_version": "datasentinel-durable-sql-ledger-summary-1.0.0",
+    "sql_budget_cap": 16000,
+    "sql_used_or_reserved": 46,
+    "status_counts": {
+      "SUCCEEDED": 39
+    },
+    "unreconciled_attempt_count": 0,
+    "within_cap": true
+  },
+  "rows": [
+    {
+      "case_id": "AF-N4-DUPLICATE-MISSING-SAME-OBJECT",
+      "evaluator_score": {
+        "claim_defect": null,
+        "correct_abstention": 0,
+        "exact_verified_correct": 1,
+        "false_abstention": 0,
+        "false_unique_confirmation": 0,
+        "false_verification": 0,
+        "invalid_verification_proof": 0,
+        "reference_allowed_set_count": 1,
+        "reference_eligibility": "IDENTIFIABLE_MULTI",
+        "scoring_status": "MEASURED",
+        "selected_identity_commitment_sha256": "921c255a06345450bc0e0f9c86afa614b2722fed9f8d59f57fcac05bd707ea7b",
+        "selected_identity_count": 2,
+        "trusted_but_causally_incorrect": 0,
+        "untrusted_verification_claim": 0
+      },
+      "locked_runtime_row_sha256": "5870e71a3fc15d46c113b801ee7e10bf5af683fb042d4aa1f824727688b79248",
+      "predicted_identities": [
+        {
+          "column_id": "event_key",
+          "family": "F01",
+          "mechanism": "DUPLICATE_KEY",
+          "object_id": "ds_af_n4_01.events_dup_missing",
+          "operator_id": "scan-ds_af_n4_01-events_dup_missing",
+          "operator_path": "query/events/scan",
+          "relation_role": "events",
+          "structural_commitment": "3caf9589738ffaea1f13d54275677d8c2428b3da7ed6847a1dbb67a5eb899557"
+        },
+        {
+          "column_id": "event_key",
+          "family": "F02",
+          "mechanism": "MISSING_KEY",
+          "object_id": "ds_af_n4_01.events_dup_missing",
+          "operator_id": "scan-ds_af_n4_01-events_dup_missing",
+          "operator_path": "query/events/scan",
+          "relation_role": "events",
+          "structural_commitment": "9d7f9183182b01042a1500f9ec4b64d33261efa1ea49fbd9b477b7e9280c330e"
+        }
+      ],
+      "runtime_candidates": [
+        {
+          "candidate_id": "C-0B2B0B1DA689A1A4902F",
+          "evidence_ids": [
+            "AFN4-BA7B967E5A99C137A752AA10E5FD"
+          ],
+          "identity": {
+            "column_id": "event_key",
+            "family": "F01",
+            "mechanism": "DUPLICATE_KEY",
+            "object_id": "ds_af_n4_01.events_dup_missing",
+            "operator_id": "scan-ds_af_n4_01-events_dup_missing",
+            "operator_path": "query/events/scan",
+            "relation_role": "events",
+            "structural_commitment": "3caf9589738ffaea1f13d54275677d8c2428b3da7ed6847a1dbb67a5eb899557"
+          },
+          "state": "SUPPORTED"
+        },
+        {
+          "candidate_id": "C-765795C096B840640FEF",
+          "evidence_ids": [
+            "AFN4-C358E959C5F3A1CDDF757A0AEBDC"
+          ],
+          "identity": {
+            "column_id": "event_key",
+            "family": "F02",
+            "mechanism": "MISSING_KEY",
+            "object_id": "ds_af_n4_01.events_dup_missing",
+            "operator_id": "scan-ds_af_n4_01-events_dup_missing",
+            "operator_path": "query/events/scan",
+            "relation_role": "events",
+            "structural_commitment": "9d7f9183182b01042a1500f9ec4b64d33261efa1ea49fbd9b477b7e9280c330e"
+          },
+          "state": "SUPPORTED"
+        }
+      ],
+      "runtime_hypotheses": {
+        "hypotheses": [
+          {
+            "candidate_ids": [
+              "C-0B2B0B1DA689A1A4902F"
+            ],
+            "combined": false,
+            "identity_commitment_sha256": "730997a89c2fc96f41a684afb2a20007f2f4f1e0e121b2bc4652a1a7982ba4eb",
+            "size": 1
+          },
+          {
+            "candidate_ids": [
+              "C-765795C096B840640FEF"
+            ],
+            "combined": false,
+            "identity_commitment_sha256": "5029fa7d63970a3100cf1bb28f7758c1b94036a909f6ca5d1e87b5b110c9163b",
+            "size": 1
+          },
+          {
+            "candidate_ids": [
+              "C-0B2B0B1DA689A1A4902F",
+              "C-765795C096B840640FEF"
+            ],
+            "combined": true,
+            "identity_commitment_sha256": "921c255a06345450bc0e0f9c86afa614b2722fed9f8d59f57fcac05bd707ea7b",
+            "size": 2
+          }
+        ],
+        "reference_input_accepted": false,
+        "runtime_output_commitment_sha256": "67f8c88c788f25e781c76a727ae64107b54b9bb4f13e80fb8cb9b567a5d8b6be",
+        "search": {
+          "beam_width": 16,
+          "combinations_considered": 3,
+          "complete_over_registered_bounds": true,
+          "globally_exhaustive": false,
+          "maximum_hypothesis_size": 2,
+          "search_budget": 32
+        },
+        "supported_candidate_ids": [
+          "C-0B2B0B1DA689A1A4902F",
+          "C-765795C096B840640FEF"
+        ],
+        "unknown_hypothesis_retained": false,
+        "unresolved_candidate_ids": []
+      },
+      "runtime_output_locked_before_reference": true,
+      "runtime_verdict": "VERIFIED_CAUSE_SET"
+    },
+    {
+      "case_id": "AF-N4-SAME-FAMILY-CROSS-OBJECT",
+      "compiler_reason": "CROSS_OBJECT_COMPOSITION_NOT_SUPPORTED",
+      "evaluator_score": {
+        "claim_defect": null,
+        "correct_abstention": 0,
+        "exact_verified_correct": 0,
+        "false_abstention": 1,
+        "false_unique_confirmation": 0,
+        "false_verification": 0,
+        "invalid_verification_proof": 0,
+        "reference_allowed_set_count": 1,
+        "reference_eligibility": "IDENTIFIABLE_MULTI",
+        "scoring_status": "MEASURED",
+        "selected_identity_commitment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "selected_identity_count": 0,
+        "trusted_but_causally_incorrect": 0,
+        "untrusted_verification_claim": 0
+      },
+      "locked_runtime_row_sha256": "e00a44e75c7158d7718002943d2cf9666a91c0f5fb82091f2821cabdd27806a4",
+      "predicted_identities": [],
+      "runtime_candidates": [
+        {
+          "candidate_id": "C-57E19264939CFBFE3EE5",
+          "identity": {
+            "column_id": "event_key",
+            "family": "F01",
+            "mechanism": "DUPLICATE_KEY",
+            "object_id": "ds_af_n4_01.events_dup_a",
+            "operator_id": "scan-ds_af_n4_01-events_dup_a",
+            "operator_path": "query/events/scan",
+            "relation_role": "events",
+            "structural_commitment": "436b297d320ca68b9a6a1b4606708738bbb6389f1a73073279f7fce3535b7c8a"
+          },
+          "state": "SUPPORTED"
+        },
+        {
+          "candidate_id": "C-172AB35B48E6E76AFC8E",
+          "identity": {
+            "column_id": "event_key",
+            "family": "F01",
+            "mechanism": "DUPLICATE_KEY",
+            "object_id": "ds_af_n4_01.events_dup_b",
+            "operator_id": "scan-ds_af_n4_01-events_dup_b",
+            "operator_path": "query/events/scan",
+            "relation_role": "events",
+            "structural_commitment": "0096557bec2cc7b19c89abc56f75349f9bcaadcfb4483744a5fc3cafa55550ba"
+          },
+          "state": "SUPPORTED"
+        }
+      ],
+      "runtime_hypotheses": {
+        "hypotheses": [
+          {
+            "candidate_ids": [
+              "C-172AB35B48E6E76AFC8E"
+            ],
+            "combined": false,
+            "identity_commitment_sha256": "376ba044673cba23b93bfd8ff163c0ca0b98a8aca6daa53552250d3e701ed0f4",
+            "size": 1
+          },
+          {
+            "candidate_ids": [
+              "C-57E19264939CFBFE3EE5"
+            ],
+            "combined": false,
+            "identity_commitment_sha256": "01e210d34da2169d6c6262d53d498d611cbaa19e147ab6577cabcb9aba7a8fec",
+            "size": 1
+          },
+          {
+            "candidate_ids": [
+              "C-172AB35B48E6E76AFC8E",
+              "C-57E19264939CFBFE3EE5"
+            ],
+            "combined": true,
+            "identity_commitment_sha256": "2ad5c46337b9bf476b7ede4f7e0240b8a97bb8742468775117c8889c9a5f9250",
+            "size": 2
+          }
+        ],
+        "reference_input_accepted": false,
+        "runtime_output_commitment_sha256": "b0ed76f91c999b7e5f651657d94a39141e84392a3dbe6a583c4c45c4264eef47",
+        "search": {
+          "beam_width": 16,
+          "combinations_considered": 3,
+          "complete_over_registered_bounds": true,
+          "globally_exhaustive": false,
+          "maximum_hypothesis_size": 2,
+          "search_budget": 32
+        },
+        "supported_candidate_ids": [
+          "C-172AB35B48E6E76AFC8E",
+          "C-57E19264939CFBFE3EE5"
+        ],
+        "unknown_hypothesis_retained": false,
+        "unresolved_candidate_ids": []
+      },
+      "runtime_output_locked_before_reference": true,
+      "runtime_verdict": "UNSUPPORTED_COMBINED_INTERVENTION"
+    },
+    {
+      "case_id": "AF-N4-INSUFFICIENT-INVENTORY",
+      "evaluator_score": {
+        "claim_defect": null,
+        "correct_abstention": 1,
+        "exact_verified_correct": 0,
+        "false_abstention": 0,
+        "false_unique_confirmation": 0,
+        "false_verification": 0,
+        "invalid_verification_proof": 0,
+        "reference_allowed_set_count": 0,
+        "reference_eligibility": "INSUFFICIENT_EVIDENCE",
+        "scoring_status": "MEASURED",
+        "selected_identity_commitment_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "selected_identity_count": 0,
+        "trusted_but_causally_incorrect": 0,
+        "untrusted_verification_claim": 0
+      },
+      "locked_runtime_row_sha256": "a9234b55451a793beb7a17fca25b2cec02e7a24188793c70d8adea3657d169ae",
+      "predicted_identities": [],
+      "runtime_candidates": [
+        {
+          "candidate_id": "C-D3239723554B6ED4D1A5",
+          "identity": {
+            "column_id": "event_key",
+            "family": "F01",
+            "mechanism": "DUPLICATE_KEY",
+            "object_id": "ds_af_n4_01.events_incomplete",
+            "operator_id": "scan-ds_af_n4_01-events_incomplete",
+            "operator_path": "query/events/scan",
+            "relation_role": "events",
+            "structural_commitment": "3dd89d27cfc9536dfdda2a310e940e36d490e222e555abb191505812991a356e"
+          },
+          "state": "SUPPORTED"
+        },
+        {
+          "candidate_id": "C-D55D2DF3A3473A81BDFE",
+          "identity": {
+            "column_id": "event_key",
+            "family": "F02",
+            "mechanism": "MISSING_KEY",
+            "object_id": "ds_af_n4_01.events_incomplete",
+            "operator_id": "scan-ds_af_n4_01-events_incomplete",
+            "operator_path": "query/events/scan",
+            "relation_role": "events",
+            "structural_commitment": "995ebe9fd6a7915de8364d05ab92452b3dce58ffedfc4f33033b47770c4b20a7"
+          },
+          "state": "UNKNOWN"
+        }
+      ],
+      "runtime_hypotheses": {
+        "hypotheses": [
+          {
+            "candidate_ids": [
+              "C-D3239723554B6ED4D1A5"
+            ],
+            "combined": false,
+            "identity_commitment_sha256": "43f366d62d5a7c03ebe92f04fb4e4b0f2ab2624b0d7fbf43d02dff1c754dfbfa",
+            "size": 1
+          }
+        ],
+        "reference_input_accepted": false,
+        "runtime_output_commitment_sha256": "387f567faa75e83a4685e0b086f936fe9036c7796bc6818e683bd9b26b669e31",
+        "search": {
+          "beam_width": 16,
+          "combinations_considered": 1,
+          "complete_over_registered_bounds": true,
+          "globally_exhaustive": false,
+          "maximum_hypothesis_size": 2,
+          "search_budget": 32
+        },
+        "supported_candidate_ids": [
+          "C-D3239723554B6ED4D1A5"
+        ],
+        "unknown_hypothesis_retained": true,
+        "unresolved_candidate_ids": [
+          "C-D55D2DF3A3473A81BDFE"
+        ]
+      },
+      "runtime_output_locked_before_reference": true,
+      "runtime_verdict": "INSUFFICIENT_EVIDENCE"
+    }
+  ],
+  "runtime_reference_separation": true,
+  "schema_version": "datasentinel-n4-actual-cause-set-results-1.0.0",
+  "status": "PASS_IN_SCOPE_DUPLICATE_PLUS_MISSING_SAME_OBJECT_N4_REMAINS_PARTIAL"
+}

@@ -1,0 +1,14 @@
+{
+  "claim_status": "MEASURED",
+  "impact_evidence_source": "REGISTERED_REPORT_QUERY_COMPARISON_ONLY",
+  "measurement_complete": true,
+  "measurement_scope": "DISTINCT_REGISTERED_REPORT_QUERIES_SAME_SNAPSHOT",
+  "observed_reports": [
+    "ULCP-SERVICE-FINANCE-REPORT",
+    "ULCP-SERVICE-SLA-REPORT"
+  ],
+  "schema_version": "datasentinel-impact-product-integration-1.0.0",
+  "status": "PASS_IN_SCOPE",
+  "status_result": "PASS",
+  "verdict_used_as_impact_evidence": false
+}
