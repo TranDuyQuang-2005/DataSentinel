@@ -1,0 +1,759 @@
+{
+  "claim_status": "PROJECT_DESIGN",
+  "cohort_id": "PHASE05-CORE-V2-RELATIONAL",
+  "incidents": [
+    {
+      "authorized_evidence": {
+        "role_inventories": []
+      },
+      "authorized_expected_result": {
+        "columns": [
+          "sale_id",
+          "line_total",
+          "cash_total"
+        ],
+        "rows": [
+          [
+            "S-1",
+            200,
+            200
+          ]
+        ]
+      },
+      "contract": {
+        "candidate_scope_complete": true,
+        "cohort_scope": "ALL_REGISTERED_ROWS",
+        "contract_id": "IE1-SALES-TWO-V1",
+        "hypothesis_scope_id": "IE1-SALES-TWO-V1:F01-F05_VISIBLE_SCOPE",
+        "metrics": [
+          {
+            "aggregation": "SUM",
+            "grain": "sale_id",
+            "metric_id": "line_total",
+            "source_roles": [
+              "lines"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          },
+          {
+            "aggregation": "SUM",
+            "grain": "sale_id",
+            "metric_id": "cash_total",
+            "source_roles": [
+              "cash"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          }
+        ],
+        "pipeline": "SALES_SETTLEMENT",
+        "protected_metrics": [
+          "cash_total"
+        ],
+        "relations": [
+          {
+            "event_key_columns": [],
+            "key_columns": [
+              "sale_id"
+            ],
+            "kind": "PARENT",
+            "parent_key_columns": [],
+            "role": "sales",
+            "table": "sales"
+          },
+          {
+            "event_key_columns": [],
+            "key_columns": [
+              "line_id"
+            ],
+            "kind": "CHILD",
+            "parent_key_columns": [
+              "sale_id"
+            ],
+            "role": "lines",
+            "table": "sale_lines"
+          },
+          {
+            "event_key_columns": [],
+            "key_columns": [
+              "cash_id"
+            ],
+            "kind": "CHILD",
+            "parent_key_columns": [
+              "sale_id"
+            ],
+            "role": "cash",
+            "table": "cash_entries"
+          }
+        ],
+        "report_mappings": [
+          "SALES_SETTLEMENT:ENGINEERING_REPORT"
+        ],
+        "required_group_by": [
+          "s.sale_id"
+        ],
+        "required_predicates": [
+          {
+            "policy_id": "POSTED_ONLY",
+            "predicate_sql": "s.status = 'POSTED'",
+            "scope": "query/root"
+          }
+        ],
+        "source_semantics": "PROJECT_CONTROLLED_SYNTHETIC_ENGINEERING"
+      },
+      "design_id": "PHASE01-DESIGN-01-ENG-F03-TWO-CHILD",
+      "execution_scope": "EXPOSED_DEVELOPMENT",
+      "expected_result_authority": "AUTHORIZED_DEVELOPMENT_CONTRACT",
+      "incident_id": "ENG-F03-TWO-CHILD",
+      "observed_sql": "SELECT s.sale_id, SUM(l.amount)::bigint AS line_total, SUM(c.amount)::bigint AS cash_total FROM ds_phase05_core_relational.sales s JOIN ds_phase05_core_relational.sale_lines l USING(sale_id) JOIN ds_phase05_core_relational.cash_entries c USING(sale_id) WHERE s.status='POSTED' GROUP BY s.sale_id ORDER BY s.sale_id",
+      "parent_world_commitment": "b746858c3dd33b78756244acf74f8b244c577389366eaf2bb8f110317dbafdd7",
+      "public_structure": "DIRECT_TWO_CHILD"
+    },
+    {
+      "authorized_evidence": {
+        "role_inventories": []
+      },
+      "authorized_expected_result": {
+        "columns": [
+          "sale_id",
+          "line_total",
+          "cash_total"
+        ],
+        "rows": [
+          [
+            "S-1",
+            400,
+            400
+          ]
+        ]
+      },
+      "contract": {
+        "candidate_scope_complete": true,
+        "cohort_scope": "ALL_REGISTERED_ROWS",
+        "contract_id": "IE1-SALES-JOINED-GRAIN-V1",
+        "hypothesis_scope_id": "IE1-SALES-JOINED-GRAIN-V1:SCOPE",
+        "metrics": [
+          {
+            "aggregation": "SUM",
+            "grain": "sale_id",
+            "metric_id": "line_total",
+            "source_roles": [
+              "lines"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          },
+          {
+            "aggregation": "SUM",
+            "grain": "sale_id",
+            "metric_id": "cash_total",
+            "source_roles": [
+              "cash"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          }
+        ],
+        "pipeline": "SALES_SETTLEMENT",
+        "protected_metrics": [
+          "cash_total"
+        ],
+        "relations": [
+          {
+            "event_key_columns": [],
+            "key_columns": [
+              "sale_id"
+            ],
+            "kind": "PARENT",
+            "parent_key_columns": [],
+            "role": "sales",
+            "table": "sales"
+          },
+          {
+            "event_key_columns": [],
+            "key_columns": [
+              "line_id"
+            ],
+            "kind": "CHILD",
+            "parent_key_columns": [
+              "sale_id"
+            ],
+            "role": "lines",
+            "table": "sale_lines"
+          },
+          {
+            "event_key_columns": [],
+            "key_columns": [
+              "cash_id"
+            ],
+            "kind": "CHILD",
+            "parent_key_columns": [
+              "sale_id"
+            ],
+            "role": "cash",
+            "table": "cash_entries"
+          }
+        ],
+        "report_mappings": [
+          "SALES_SETTLEMENT:ENGINEERING_REPORT"
+        ],
+        "required_group_by": [
+          "s.sale_id"
+        ],
+        "required_predicates": [
+          {
+            "policy_id": "POSTED_ONLY",
+            "predicate_sql": "s.status = 'POSTED'",
+            "scope": "query/root"
+          }
+        ],
+        "source_semantics": "INTENTIONAL_JOINED_PAIR_GRAIN"
+      },
+      "design_id": "PHASE01-DESIGN-02-ENG-F03-LEGITIMATE-MANY",
+      "execution_scope": "EXPOSED_DEVELOPMENT",
+      "expected_result_authority": "AUTHORIZED_DEVELOPMENT_CONTRACT",
+      "incident_id": "ENG-F03-LEGITIMATE-MANY",
+      "observed_sql": "SELECT s.sale_id, SUM(l.amount)::bigint AS line_total, SUM(c.amount)::bigint AS cash_total FROM ds_phase05_core_relational.sales s JOIN ds_phase05_core_relational.sale_lines l USING(sale_id) JOIN ds_phase05_core_relational.cash_entries c USING(sale_id) WHERE s.status='POSTED' GROUP BY s.sale_id ORDER BY s.sale_id",
+      "parent_world_commitment": "62d249731109619b4910f9bf115dbe0691540e87ff68a2e3ac2df1ec855a01c2",
+      "public_structure": "VALID_MANY_TO_MANY"
+    },
+    {
+      "authorized_evidence": {
+        "role_inventories": []
+      },
+      "authorized_expected_result": {
+        "columns": [
+          "region",
+          "approved_count",
+          "approved_amount"
+        ],
+        "rows": [
+          [
+            "NORTH",
+            2,
+            300
+          ]
+        ]
+      },
+      "contract": {
+        "candidate_scope_complete": true,
+        "cohort_scope": "ALL_REGISTERED_ROWS",
+        "contract_id": "IE1-DOCUMENT-V1",
+        "hypothesis_scope_id": "IE1-DOCUMENT-V1:F01-F05_VISIBLE_SCOPE",
+        "metrics": [
+          {
+            "aggregation": "COUNT",
+            "grain": "region",
+            "metric_id": "approved_count",
+            "source_roles": [
+              "documents"
+            ],
+            "sources": [
+              "document_id"
+            ],
+            "unit": "INTEGER_UNITS"
+          },
+          {
+            "aggregation": "SUM",
+            "grain": "region",
+            "metric_id": "approved_amount",
+            "source_roles": [
+              "documents"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          }
+        ],
+        "pipeline": "DOCUMENT_APPROVAL",
+        "protected_metrics": [
+          "approved_amount"
+        ],
+        "relations": [
+          {
+            "event_key_columns": [],
+            "key_columns": [
+              "document_id"
+            ],
+            "kind": "PARENT",
+            "parent_key_columns": [],
+            "role": "documents",
+            "table": "documents"
+          }
+        ],
+        "report_mappings": [
+          "DOCUMENT_APPROVAL:ENGINEERING_REPORT"
+        ],
+        "required_group_by": [
+          "d.region"
+        ],
+        "required_predicates": [
+          {
+            "policy_id": "APPROVED_ONLY",
+            "predicate_sql": "d.status = 'APPROVED'",
+            "scope": "query/root"
+          }
+        ],
+        "source_semantics": "PROJECT_CONTROLLED_SYNTHETIC_ENGINEERING"
+      },
+      "design_id": "PHASE01-DESIGN-03-ENG-F04-INEQUALITY",
+      "execution_scope": "EXPOSED_DEVELOPMENT",
+      "expected_result_authority": "AUTHORIZED_DEVELOPMENT_CONTRACT",
+      "incident_id": "ENG-F04-INEQUALITY",
+      "observed_sql": "SELECT d.region,COUNT(*)::bigint AS approved_count,SUM(d.amount)::bigint AS approved_amount FROM ds_phase05_core_relational.documents d WHERE d.status <> 'APPROVED' GROUP BY d.region ORDER BY d.region",
+      "parent_world_commitment": "950635abf1f1e6e19eb6e5e99663a897f045ea04899a83330961fc933dcab6d5",
+      "public_structure": "FILTER_BOOLEAN"
+    },
+    {
+      "authorized_evidence": {
+        "role_inventories": []
+      },
+      "authorized_expected_result": {
+        "columns": [
+          "region",
+          "approved_amount"
+        ],
+        "rows": [
+          [
+            "NORTH",
+            300
+          ]
+        ]
+      },
+      "contract": {
+        "candidate_scope_complete": true,
+        "cohort_scope": "ALL_REGISTERED_ROWS",
+        "contract_id": "IE1-DOCUMENT-GRAIN-V1",
+        "hypothesis_scope_id": "IE1-DOCUMENT-GRAIN-V1:F01-F05_VISIBLE_SCOPE",
+        "metrics": [
+          {
+            "aggregation": "SUM",
+            "grain": "region",
+            "metric_id": "approved_amount",
+            "source_roles": [
+              "documents"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          }
+        ],
+        "pipeline": "DOCUMENT_APPROVAL",
+        "protected_metrics": [],
+        "relations": [
+          {
+            "event_key_columns": [],
+            "key_columns": [
+              "document_id"
+            ],
+            "kind": "PARENT",
+            "parent_key_columns": [],
+            "role": "documents",
+            "table": "documents"
+          }
+        ],
+        "report_mappings": [
+          "DOCUMENT_APPROVAL:ENGINEERING_REPORT"
+        ],
+        "required_group_by": [
+          "d.region"
+        ],
+        "required_predicates": [
+          {
+            "policy_id": "APPROVED_ONLY",
+            "predicate_sql": "d.status = 'APPROVED'",
+            "scope": "query/root"
+          }
+        ],
+        "source_semantics": "PROJECT_CONTROLLED_SYNTHETIC_ENGINEERING"
+      },
+      "design_id": "PHASE01-DESIGN-04-ENG-F05-GRAIN",
+      "execution_scope": "EXPOSED_DEVELOPMENT",
+      "expected_result_authority": "AUTHORIZED_DEVELOPMENT_CONTRACT",
+      "incident_id": "ENG-F05-GRAIN",
+      "observed_sql": "SELECT d.status AS region,SUM(d.amount)::bigint AS approved_amount FROM ds_phase05_core_relational.documents d WHERE d.status='APPROVED' GROUP BY d.status ORDER BY d.status",
+      "parent_world_commitment": "d9e23b2741ec514dbea87334270cabd946f5a1ed77c98cc8f86eac366b058583",
+      "public_structure": "GRAIN_AGGREGATION"
+    },
+    {
+      "authorized_evidence": {
+        "role_inventories": []
+      },
+      "authorized_expected_result": {
+        "columns": [
+          "region",
+          "approved_count",
+          "approved_amount"
+        ],
+        "rows": [
+          [
+            "NORTH",
+            2,
+            300
+          ]
+        ]
+      },
+      "contract": {
+        "candidate_scope_complete": true,
+        "cohort_scope": "ALL_REGISTERED_ROWS",
+        "contract_id": "IE1-DOCUMENT-V1",
+        "hypothesis_scope_id": "IE1-DOCUMENT-V1:F01-F05_VISIBLE_SCOPE",
+        "metrics": [
+          {
+            "aggregation": "COUNT",
+            "grain": "region",
+            "metric_id": "approved_count",
+            "source_roles": [
+              "documents"
+            ],
+            "sources": [
+              "document_id"
+            ],
+            "unit": "INTEGER_UNITS"
+          },
+          {
+            "aggregation": "SUM",
+            "grain": "region",
+            "metric_id": "approved_amount",
+            "source_roles": [
+              "documents"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          }
+        ],
+        "pipeline": "DOCUMENT_APPROVAL",
+        "protected_metrics": [
+          "approved_amount"
+        ],
+        "relations": [
+          {
+            "event_key_columns": [],
+            "key_columns": [
+              "document_id"
+            ],
+            "kind": "PARENT",
+            "parent_key_columns": [],
+            "role": "documents",
+            "table": "documents"
+          }
+        ],
+        "report_mappings": [
+          "DOCUMENT_APPROVAL:ENGINEERING_REPORT"
+        ],
+        "required_group_by": [
+          "d.region"
+        ],
+        "required_predicates": [
+          {
+            "policy_id": "APPROVED_ONLY",
+            "predicate_sql": "d.status = 'APPROVED'",
+            "scope": "query/root"
+          }
+        ],
+        "source_semantics": "PROJECT_CONTROLLED_SYNTHETIC_ENGINEERING"
+      },
+      "design_id": "PHASE01-DESIGN-05-ENG-DOCUMENT-CLEAN",
+      "execution_scope": "EXPOSED_DEVELOPMENT",
+      "expected_result_authority": "AUTHORIZED_DEVELOPMENT_CONTRACT",
+      "incident_id": "ENG-DOCUMENT-CLEAN",
+      "observed_sql": "SELECT d.region,COUNT(*)::bigint AS approved_count,SUM(d.amount)::bigint AS approved_amount FROM ds_phase05_core_relational.documents d WHERE d.status='APPROVED' GROUP BY d.region ORDER BY d.region",
+      "parent_world_commitment": "e21dfb00f4878c1807433035ef8b8d8cb4a84dcae0bce0cc833c4b46caf5eb9c",
+      "public_structure": "CLEAN_VALID_EXCEPTION"
+    },
+    {
+      "authorized_evidence": {
+        "role_inventories": []
+      },
+      "authorized_expected_result": {
+        "columns": [
+          "sale_id",
+          "line_total",
+          "cash_total"
+        ],
+        "rows": [
+          [
+            "S-1",
+            200,
+            200
+          ]
+        ]
+      },
+      "contract": {
+        "candidate_scope_complete": true,
+        "cohort_scope": "ALL_REGISTERED_ROWS",
+        "contract_id": "IE1-SALES-TWO-V1",
+        "hypothesis_scope_id": "IE1-SALES-TWO-V1:F01-F05_VISIBLE_SCOPE",
+        "metrics": [
+          {
+            "aggregation": "SUM",
+            "grain": "sale_id",
+            "metric_id": "line_total",
+            "source_roles": [
+              "lines"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          },
+          {
+            "aggregation": "SUM",
+            "grain": "sale_id",
+            "metric_id": "cash_total",
+            "source_roles": [
+              "cash"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          }
+        ],
+        "pipeline": "SALES_SETTLEMENT",
+        "protected_metrics": [
+          "cash_total"
+        ],
+        "relations": [
+          {
+            "event_key_columns": [],
+            "key_columns": [
+              "sale_id"
+            ],
+            "kind": "PARENT",
+            "parent_key_columns": [],
+            "role": "sales",
+            "table": "sales"
+          },
+          {
+            "event_key_columns": [],
+            "key_columns": [
+              "line_id"
+            ],
+            "kind": "CHILD",
+            "parent_key_columns": [
+              "sale_id"
+            ],
+            "role": "lines",
+            "table": "sale_lines"
+          },
+          {
+            "event_key_columns": [],
+            "key_columns": [
+              "cash_id"
+            ],
+            "kind": "CHILD",
+            "parent_key_columns": [
+              "sale_id"
+            ],
+            "role": "cash",
+            "table": "cash_entries"
+          }
+        ],
+        "report_mappings": [
+          "SALES_SETTLEMENT:ENGINEERING_REPORT"
+        ],
+        "required_group_by": [
+          "s.sale_id"
+        ],
+        "required_predicates": [
+          {
+            "policy_id": "POSTED_ONLY",
+            "predicate_sql": "s.status = 'POSTED'",
+            "scope": "query/root"
+          }
+        ],
+        "source_semantics": "PROJECT_CONTROLLED_SYNTHETIC_ENGINEERING"
+      },
+      "design_id": "PHASE01-DESIGN-06-ENG-UNSUPPORTED-CTE",
+      "execution_scope": "EXPOSED_DEVELOPMENT",
+      "expected_result_authority": "AUTHORIZED_DEVELOPMENT_CONTRACT",
+      "incident_id": "ENG-UNSUPPORTED-CTE",
+      "observed_sql": "WITH x AS (SELECT * FROM ds_phase05_core_relational.sale_lines) SELECT s.sale_id,SUM(x.amount)::bigint line_total,SUM(c.amount)::bigint cash_total FROM ds_phase05_core_relational.sales s JOIN x USING(sale_id) JOIN ds_phase05_core_relational.cash_entries c USING(sale_id) WHERE s.status='POSTED' GROUP BY s.sale_id ORDER BY s.sale_id",
+      "parent_world_commitment": "eb5c0ad191cd0b88571f66802ffc43fc9f3611aa1383f7cdb906a6dddd01dfaf",
+      "public_structure": "CTE_DERIVED_UNSUPPORTED"
+    }
+  ],
+  "schema": "ds_phase05_core_relational",
+  "schema_version": "datasentinel-manifest-provider-public-1.0.0",
+  "source_adapter": "STRUCTURED_POSTGRESQL_TABLES_V1",
+  "source_provenance": "EXISTING_EXPOSED_ENGINEERING_FIXTURES_REEXPRESSED_DECLARATIVELY",
+  "tables": [
+    {
+      "columns": [
+        {
+          "name": "sale_id",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "region",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "nullable": false,
+          "type": "text"
+        }
+      ],
+      "name": "sales",
+      "primary_key": [
+        "sale_id"
+      ],
+      "rows": [
+        [
+          "S-1",
+          "NORTH",
+          "POSTED"
+        ],
+        [
+          "S-2",
+          "SOUTH",
+          "DRAFT"
+        ]
+      ]
+    },
+    {
+      "columns": [
+        {
+          "name": "line_id",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "sale_id",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "nullable": false,
+          "type": "bigint"
+        }
+      ],
+      "name": "sale_lines",
+      "primary_key": [
+        "line_id"
+      ],
+      "rows": [
+        [
+          "L-1",
+          "S-1",
+          100
+        ],
+        [
+          "L-2",
+          "S-1",
+          100
+        ],
+        [
+          "L-3",
+          "S-2",
+          50
+        ]
+      ]
+    },
+    {
+      "columns": [
+        {
+          "name": "cash_id",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "sale_id",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "nullable": false,
+          "type": "bigint"
+        }
+      ],
+      "name": "cash_entries",
+      "primary_key": [
+        "cash_id"
+      ],
+      "rows": [
+        [
+          "C-1",
+          "S-1",
+          80
+        ],
+        [
+          "C-2",
+          "S-1",
+          120
+        ],
+        [
+          "C-3",
+          "S-2",
+          50
+        ]
+      ]
+    },
+    {
+      "columns": [
+        {
+          "name": "document_id",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "region",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "status",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "nullable": false,
+          "type": "bigint"
+        }
+      ],
+      "name": "documents",
+      "primary_key": [
+        "document_id"
+      ],
+      "rows": [
+        [
+          "D-1",
+          "NORTH",
+          "APPROVED",
+          100
+        ],
+        [
+          "D-2",
+          "NORTH",
+          "APPROVED",
+          200
+        ],
+        [
+          "D-3",
+          "SOUTH",
+          "REJECTED",
+          50
+        ]
+      ]
+    }
+  ]
+}

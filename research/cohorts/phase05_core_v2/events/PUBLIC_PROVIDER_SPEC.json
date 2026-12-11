@@ -1,0 +1,743 @@
+{
+  "claim_status": "PROJECT_DESIGN",
+  "cohort_id": "PHASE05-CORE-V2-EVENTS",
+  "incidents": [
+    {
+      "authorized_evidence": {
+        "role_inventories": [
+          {
+            "complete": true,
+            "declaration_id": "INV-0F2C3C874E6BD4CE302F",
+            "expected_columns": [
+              "event_key",
+              "multiplicity"
+            ],
+            "expected_digest": "6513c5cf1455858c74238531cb1ab127e7fd62724e32c2cb365a623510b4cb35",
+            "expected_rows": [
+              [
+                "EV-1",
+                1
+              ],
+              [
+                "EV-2",
+                1
+              ],
+              [
+                "EV-3",
+                1
+              ]
+            ],
+            "extra_row_locator": {
+              "row_id": 4
+            },
+            "removal_authorized": true,
+            "role": "events"
+          }
+        ]
+      },
+      "authorized_expected_result": {
+        "columns": [
+          "cohort",
+          "event_count",
+          "amount_total"
+        ],
+        "rows": [
+          [
+            "C-A",
+            2,
+            30
+          ],
+          [
+            "C-B",
+            1,
+            30
+          ]
+        ]
+      },
+      "contract": {
+        "candidate_scope_complete": true,
+        "cohort_scope": "ALL_REGISTERED_ROWS",
+        "contract_id": "IE1-EVENT-DUP-V1",
+        "hypothesis_scope_id": "IE1-EVENT-DUP-V1:F01-F05_VISIBLE_SCOPE",
+        "metrics": [
+          {
+            "aggregation": "COUNT",
+            "grain": "cohort",
+            "metric_id": "event_count",
+            "source_roles": [
+              "events"
+            ],
+            "sources": [
+              "event_key"
+            ],
+            "unit": "INTEGER_UNITS"
+          },
+          {
+            "aggregation": "SUM",
+            "grain": "cohort",
+            "metric_id": "amount_total",
+            "source_roles": [
+              "events"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          }
+        ],
+        "pipeline": "EVENT_ASSURANCE",
+        "protected_metrics": [
+          "amount_total"
+        ],
+        "relations": [
+          {
+            "event_key_columns": [
+              "event_key"
+            ],
+            "key_columns": [
+              "row_id"
+            ],
+            "kind": "EVENT_FACT",
+            "parent_key_columns": [],
+            "role": "events",
+            "table": "events_duplicate"
+          }
+        ],
+        "report_mappings": [
+          "EVENT_ASSURANCE:ENGINEERING_REPORT"
+        ],
+        "required_group_by": [
+          "e.cohort"
+        ],
+        "required_predicates": [],
+        "source_semantics": "PROJECT_CONTROLLED_SYNTHETIC_ENGINEERING"
+      },
+      "design_id": "PHASE01-DESIGN-01-ENG-F01-DUPLICATE",
+      "execution_scope": "EXPOSED_DEVELOPMENT",
+      "expected_result_authority": "AUTHORIZED_DEVELOPMENT_CONTRACT",
+      "incident_id": "ENG-F01-DUPLICATE",
+      "observed_sql": "SELECT e.cohort, COUNT(*)::bigint AS event_count, SUM(e.amount)::bigint AS amount_total FROM ds_phase05_core_events.events_duplicate e GROUP BY e.cohort ORDER BY e.cohort",
+      "parent_world_commitment": "1a47fdf6cd083a64931a9c3ed1da7efe7f587b1c3663d3bc3eaae080b9c06b9e",
+      "public_structure": "EVENT_MULTISET"
+    },
+    {
+      "authorized_evidence": {
+        "role_inventories": [
+          {
+            "complete": true,
+            "declaration_id": "INV-1190CF0EA7F7FD304333",
+            "expected_columns": [
+              "event_key",
+              "multiplicity"
+            ],
+            "expected_digest": "6513c5cf1455858c74238531cb1ab127e7fd62724e32c2cb365a623510b4cb35",
+            "expected_rows": [
+              [
+                "EV-1",
+                1
+              ],
+              [
+                "EV-2",
+                1
+              ],
+              [
+                "EV-3",
+                1
+              ]
+            ],
+            "insertion_authorized": true,
+            "missing_row": {
+              "amount": 30,
+              "cohort": "C-B",
+              "event_key": "EV-3",
+              "row_id": 3
+            },
+            "role": "events",
+            "row_columns": [
+              "row_id",
+              "event_key",
+              "cohort",
+              "amount"
+            ]
+          }
+        ]
+      },
+      "authorized_expected_result": {
+        "columns": [
+          "cohort",
+          "event_count",
+          "amount_total"
+        ],
+        "rows": [
+          [
+            "C-A",
+            2,
+            30
+          ],
+          [
+            "C-B",
+            1,
+            30
+          ]
+        ]
+      },
+      "contract": {
+        "candidate_scope_complete": true,
+        "cohort_scope": "ALL_REGISTERED_ROWS",
+        "contract_id": "IE1-EVENT-MISS-V1",
+        "hypothesis_scope_id": "IE1-EVENT-MISS-V1:F01-F05_VISIBLE_SCOPE",
+        "metrics": [
+          {
+            "aggregation": "COUNT",
+            "grain": "cohort",
+            "metric_id": "event_count",
+            "source_roles": [
+              "events"
+            ],
+            "sources": [
+              "event_key"
+            ],
+            "unit": "INTEGER_UNITS"
+          },
+          {
+            "aggregation": "SUM",
+            "grain": "cohort",
+            "metric_id": "amount_total",
+            "source_roles": [
+              "events"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          }
+        ],
+        "pipeline": "EVENT_ASSURANCE",
+        "protected_metrics": [
+          "amount_total"
+        ],
+        "relations": [
+          {
+            "event_key_columns": [
+              "event_key"
+            ],
+            "key_columns": [
+              "row_id"
+            ],
+            "kind": "EVENT_FACT",
+            "parent_key_columns": [],
+            "role": "events",
+            "table": "events_missing"
+          }
+        ],
+        "report_mappings": [
+          "EVENT_ASSURANCE:ENGINEERING_REPORT"
+        ],
+        "required_group_by": [
+          "e.cohort"
+        ],
+        "required_predicates": [],
+        "source_semantics": "PROJECT_CONTROLLED_SYNTHETIC_ENGINEERING"
+      },
+      "design_id": "PHASE01-DESIGN-02-ENG-F02-MISSING",
+      "execution_scope": "EXPOSED_DEVELOPMENT",
+      "expected_result_authority": "AUTHORIZED_DEVELOPMENT_CONTRACT",
+      "incident_id": "ENG-F02-MISSING",
+      "observed_sql": "SELECT e.cohort, COUNT(*)::bigint AS event_count, SUM(e.amount)::bigint AS amount_total FROM ds_phase05_core_events.events_missing e GROUP BY e.cohort ORDER BY e.cohort",
+      "parent_world_commitment": "96fbf870d87f42605a9c776cd2982bf569e87ade5cae19888caffbf93c45e6d6",
+      "public_structure": "EVENT_MULTISET"
+    },
+    {
+      "authorized_evidence": {
+        "role_inventories": [
+          {
+            "complete": true,
+            "declaration_id": "INV-BFF03E2CAE0B63FF7DF9",
+            "expected_columns": [
+              "event_key",
+              "multiplicity"
+            ],
+            "expected_digest": "6513c5cf1455858c74238531cb1ab127e7fd62724e32c2cb365a623510b4cb35",
+            "expected_rows": [
+              [
+                "EV-1",
+                1
+              ],
+              [
+                "EV-2",
+                1
+              ],
+              [
+                "EV-3",
+                1
+              ]
+            ],
+            "role": "events"
+          }
+        ]
+      },
+      "authorized_expected_result": {
+        "columns": [
+          "cohort",
+          "event_count",
+          "amount_total"
+        ],
+        "rows": [
+          [
+            "C-A",
+            2,
+            30
+          ],
+          [
+            "C-B",
+            1,
+            30
+          ]
+        ]
+      },
+      "contract": {
+        "candidate_scope_complete": true,
+        "cohort_scope": "ALL_REGISTERED_ROWS",
+        "contract_id": "IE1-EVENT-CLEAN-V1",
+        "hypothesis_scope_id": "IE1-EVENT-CLEAN-V1:F01-F05_VISIBLE_SCOPE",
+        "metrics": [
+          {
+            "aggregation": "COUNT",
+            "grain": "cohort",
+            "metric_id": "event_count",
+            "source_roles": [
+              "events"
+            ],
+            "sources": [
+              "event_key"
+            ],
+            "unit": "INTEGER_UNITS"
+          },
+          {
+            "aggregation": "SUM",
+            "grain": "cohort",
+            "metric_id": "amount_total",
+            "source_roles": [
+              "events"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          }
+        ],
+        "pipeline": "EVENT_ASSURANCE",
+        "protected_metrics": [
+          "amount_total"
+        ],
+        "relations": [
+          {
+            "event_key_columns": [
+              "event_key"
+            ],
+            "key_columns": [
+              "row_id"
+            ],
+            "kind": "EVENT_FACT",
+            "parent_key_columns": [],
+            "role": "events",
+            "table": "events_clean"
+          }
+        ],
+        "report_mappings": [
+          "EVENT_ASSURANCE:ENGINEERING_REPORT"
+        ],
+        "required_group_by": [
+          "e.cohort"
+        ],
+        "required_predicates": [],
+        "source_semantics": "PROJECT_CONTROLLED_SYNTHETIC_ENGINEERING"
+      },
+      "design_id": "PHASE01-DESIGN-03-ENG-EVENT-CLEAN",
+      "execution_scope": "EXPOSED_DEVELOPMENT",
+      "expected_result_authority": "AUTHORIZED_DEVELOPMENT_CONTRACT",
+      "incident_id": "ENG-EVENT-CLEAN",
+      "observed_sql": "SELECT e.cohort, COUNT(*)::bigint AS event_count, SUM(e.amount)::bigint AS amount_total FROM ds_phase05_core_events.events_clean e GROUP BY e.cohort ORDER BY e.cohort",
+      "parent_world_commitment": "59dcc1a5dec75c355ed9188ab2c3f5590586a6b908a17909e130209562776fc7",
+      "public_structure": "EVENT_MULTISET"
+    },
+    {
+      "authorized_evidence": {
+        "role_inventories": [
+          {
+            "complete": false,
+            "declaration_id": "INV-BFF03E2CAE0B63FF7DF9",
+            "expected_columns": [
+              "event_key",
+              "multiplicity"
+            ],
+            "expected_digest": "6513c5cf1455858c74238531cb1ab127e7fd62724e32c2cb365a623510b4cb35",
+            "expected_rows": [
+              [
+                "EV-1",
+                1
+              ],
+              [
+                "EV-2",
+                1
+              ],
+              [
+                "EV-3",
+                1
+              ]
+            ],
+            "role": "events"
+          }
+        ]
+      },
+      "authorized_expected_result": {
+        "columns": [
+          "cohort",
+          "event_count",
+          "amount_total"
+        ],
+        "rows": [
+          [
+            "C-A",
+            2,
+            30
+          ],
+          [
+            "C-B",
+            1,
+            30
+          ]
+        ]
+      },
+      "contract": {
+        "candidate_scope_complete": true,
+        "cohort_scope": "ALL_REGISTERED_ROWS",
+        "contract_id": "IE1-EVENT-NO-EVIDENCE-V1",
+        "hypothesis_scope_id": "IE1-EVENT-NO-EVIDENCE-V1:F01-F05_VISIBLE_SCOPE",
+        "metrics": [
+          {
+            "aggregation": "COUNT",
+            "grain": "cohort",
+            "metric_id": "event_count",
+            "source_roles": [
+              "events"
+            ],
+            "sources": [
+              "event_key"
+            ],
+            "unit": "INTEGER_UNITS"
+          },
+          {
+            "aggregation": "SUM",
+            "grain": "cohort",
+            "metric_id": "amount_total",
+            "source_roles": [
+              "events"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          }
+        ],
+        "pipeline": "EVENT_ASSURANCE",
+        "protected_metrics": [
+          "amount_total"
+        ],
+        "relations": [
+          {
+            "event_key_columns": [
+              "event_key"
+            ],
+            "key_columns": [
+              "row_id"
+            ],
+            "kind": "EVENT_FACT",
+            "parent_key_columns": [],
+            "role": "events",
+            "table": "events_duplicate"
+          }
+        ],
+        "report_mappings": [
+          "EVENT_ASSURANCE:ENGINEERING_REPORT"
+        ],
+        "required_group_by": [
+          "e.cohort"
+        ],
+        "required_predicates": [],
+        "source_semantics": "PROJECT_CONTROLLED_SYNTHETIC_ENGINEERING"
+      },
+      "design_id": "PHASE01-DESIGN-04-ENG-MISSING-EVIDENCE",
+      "execution_scope": "EXPOSED_DEVELOPMENT",
+      "expected_result_authority": "AUTHORIZED_DEVELOPMENT_CONTRACT",
+      "incident_id": "ENG-MISSING-EVIDENCE",
+      "observed_sql": "SELECT e.cohort, COUNT(*)::bigint AS event_count, SUM(e.amount)::bigint AS amount_total FROM ds_phase05_core_events.events_duplicate e GROUP BY e.cohort ORDER BY e.cohort",
+      "parent_world_commitment": "65fd6a340fb93c23ec62ba83a14ef3834657ba96000f6510eff33e17c7409b95",
+      "public_structure": "EVENT_MULTISET"
+    },
+    {
+      "authorized_evidence": {
+        "role_inventories": [
+          {
+            "complete": true,
+            "declaration_id": "INV-BFF03E2CAE0B63FF7DF9",
+            "expected_columns": [
+              "event_key",
+              "multiplicity"
+            ],
+            "expected_digest": "0000000000000000000000000000000000000000000000000000000000000000",
+            "expected_rows": [
+              [
+                "EV-1",
+                1
+              ],
+              [
+                "EV-2",
+                1
+              ],
+              [
+                "EV-3",
+                1
+              ]
+            ],
+            "role": "events"
+          }
+        ]
+      },
+      "authorized_expected_result": {
+        "columns": [
+          "cohort",
+          "event_count",
+          "amount_total"
+        ],
+        "rows": [
+          [
+            "C-A",
+            2,
+            30
+          ],
+          [
+            "C-B",
+            1,
+            30
+          ]
+        ]
+      },
+      "contract": {
+        "candidate_scope_complete": true,
+        "cohort_scope": "ALL_REGISTERED_ROWS",
+        "contract_id": "IE1-EVENT-CONFLICT-V1",
+        "hypothesis_scope_id": "IE1-EVENT-CONFLICT-V1:F01-F05_VISIBLE_SCOPE",
+        "metrics": [
+          {
+            "aggregation": "COUNT",
+            "grain": "cohort",
+            "metric_id": "event_count",
+            "source_roles": [
+              "events"
+            ],
+            "sources": [
+              "event_key"
+            ],
+            "unit": "INTEGER_UNITS"
+          },
+          {
+            "aggregation": "SUM",
+            "grain": "cohort",
+            "metric_id": "amount_total",
+            "source_roles": [
+              "events"
+            ],
+            "sources": [
+              "amount"
+            ],
+            "unit": "INTEGER_UNITS"
+          }
+        ],
+        "pipeline": "EVENT_ASSURANCE",
+        "protected_metrics": [
+          "amount_total"
+        ],
+        "relations": [
+          {
+            "event_key_columns": [
+              "event_key"
+            ],
+            "key_columns": [
+              "row_id"
+            ],
+            "kind": "EVENT_FACT",
+            "parent_key_columns": [],
+            "role": "events",
+            "table": "events_duplicate"
+          }
+        ],
+        "report_mappings": [
+          "EVENT_ASSURANCE:ENGINEERING_REPORT"
+        ],
+        "required_group_by": [
+          "e.cohort"
+        ],
+        "required_predicates": [],
+        "source_semantics": "PROJECT_CONTROLLED_SYNTHETIC_ENGINEERING"
+      },
+      "design_id": "PHASE01-DESIGN-05-ENG-CONFLICT-EVIDENCE",
+      "execution_scope": "EXPOSED_DEVELOPMENT",
+      "expected_result_authority": "AUTHORIZED_DEVELOPMENT_CONTRACT",
+      "incident_id": "ENG-CONFLICT-EVIDENCE",
+      "observed_sql": "SELECT e.cohort, COUNT(*)::bigint AS event_count, SUM(e.amount)::bigint AS amount_total FROM ds_phase05_core_events.events_duplicate e GROUP BY e.cohort ORDER BY e.cohort",
+      "parent_world_commitment": "80fa46be224a442704484ffa4e9824a0605baed5122868dc1d53526dae7dcc13",
+      "public_structure": "EVENT_MULTISET"
+    }
+  ],
+  "schema": "ds_phase05_core_events",
+  "schema_version": "datasentinel-manifest-provider-public-1.0.0",
+  "source_adapter": "STRUCTURED_POSTGRESQL_TABLES_V1",
+  "source_provenance": "EXISTING_EXPOSED_ENGINEERING_FIXTURES_REEXPRESSED_DECLARATIVELY",
+  "tables": [
+    {
+      "columns": [
+        {
+          "name": "row_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "event_key",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "cohort",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "nullable": false,
+          "type": "bigint"
+        }
+      ],
+      "name": "events_duplicate",
+      "primary_key": [
+        "row_id"
+      ],
+      "rows": [
+        [
+          1,
+          "EV-1",
+          "C-A",
+          10
+        ],
+        [
+          2,
+          "EV-2",
+          "C-A",
+          20
+        ],
+        [
+          3,
+          "EV-3",
+          "C-B",
+          30
+        ],
+        [
+          4,
+          "EV-1",
+          "C-A",
+          10
+        ]
+      ]
+    },
+    {
+      "columns": [
+        {
+          "name": "row_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "event_key",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "cohort",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "nullable": false,
+          "type": "bigint"
+        }
+      ],
+      "name": "events_missing",
+      "primary_key": [
+        "row_id"
+      ],
+      "rows": [
+        [
+          1,
+          "EV-1",
+          "C-A",
+          10
+        ],
+        [
+          2,
+          "EV-2",
+          "C-A",
+          20
+        ]
+      ]
+    },
+    {
+      "columns": [
+        {
+          "name": "row_id",
+          "nullable": false,
+          "type": "integer"
+        },
+        {
+          "name": "event_key",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "cohort",
+          "nullable": false,
+          "type": "text"
+        },
+        {
+          "name": "amount",
+          "nullable": false,
+          "type": "bigint"
+        }
+      ],
+      "name": "events_clean",
+      "primary_key": [
+        "row_id"
+      ],
+      "rows": [
+        [
+          1,
+          "EV-1",
+          "C-A",
+          10
+        ],
+        [
+          2,
+          "EV-2",
+          "C-A",
+          20
+        ],
+        [
+          3,
+          "EV-3",
+          "C-B",
+          30
+        ]
+      ]
+    }
+  ]
+}
