@@ -1,9 +1,0 @@
-FROM python@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
-WORKDIR /workspace
-COPY requirements-batch07.lock /tmp/requirements.lock
-RUN python -m pip install --no-cache-dir -r /tmp/requirements.lock
-COPY research/bcrv_v4 /workspace/research/bcrv_v4
-COPY research/evaluator_v7 /workspace/research/evaluator_v7
-COPY scripts/evaluate_batch14.py /workspace/scripts/evaluate_batch14.py
-ENV PYTHONPATH=/workspace
-CMD ["python", "scripts/evaluate_batch14.py"]

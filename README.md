@@ -1,51 +1,76 @@
-# DataSentinel
+# DataSentinel — Runnable RC v2.1
 
-DataSentinel hỗ trợ phát hiện sai lệch dữ liệu, định vị ứng viên nguyên nhân và kiểm chứng bằng PostgreSQL sandbox cùng bằng chứng có provenance. Repository tuân theo `PROJECT_SPEC.md` v1.1.
+DataSentinel is a local, loopback-bound candidate for monitoring data-quality contracts, investigating supported root-cause paths, and recording bounded verification evidence.
 
-Trạng thái hiện tại: Batch 07 đã có đường chạy development dùng dữ liệu quan hệ và PostgreSQL thật cho O2C/Fulfillment. DS-RCA v2 vẫn chỉ ở R2 development canary; G3 còn partial, G4/ML đóng, không có model và không có tuyên bố ưu thế.
+Release status: `COMPETITION_CANDIDATE_PARTIAL_SCOPE` (`PROJECT_DESIGN` / `MEASURED` claims are labelled in the accompanying documents). This repository is not a production deployment and does not establish enterprise generalisation, GSDR, or superiority.
 
-## Chạy kiểm tra
+## What is included
 
-Cài dependency review lane:
+- Source onboarding for PostgreSQL, DuckDB, and Parquet within the registered local scope.
+- Business-rule and metric configuration.
+- Manual checks and scheduled monitoring with a separate worker.
+- Incident, notification, evidence, recheck, and resolution views.
+- Canonical P0/BCRV verification for the supported contract paths.
+- Vietnamese product UI and three approved screenshots from the operational handover after local-path review.
 
-```powershell
-python -m pip install -r requirements-batch07.lock
-python -m pytest -q
+P0/BCRV remains the verification authority. P1/P2 are ranking-only and frozen; N4 is partial research only; N6 is off; GSDR is not established.
+
+## Screenshots
+
+The screenshots use the actual approved operational handover assets and synthetic development data:
+
+![RCA configuration](docs/screenshots/02_rca_configuration_1440x1000.png)
+![RCA evidence](docs/screenshots/03_actual_rca_evidence_1440x1000.png)
+![Final overview](docs/screenshots/04_final_overview_1440x1000.png)
+
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Authorized source registry] --> B[Business rules and reference]
+  B --> C[Detection]
+  C --> D[Canonical P0 / BCRV]
+  D --> E[Incident management]
+  E --> F[Evidence report]
+  E --> G[Notification center]
+  G --> H[Human remediation]
+  H --> I[Recheck and resolution]
+  J[Monitoring scheduler and worker] --> C
 ```
 
-Chạy PostgreSQL development lane với `.env` cục bộ đã được Batch 02 cấu hình:
+## Quick start
+
+Use Windows PowerShell and Python 3.10. The complete setup is in [docs/QUICKSTART.md](docs/QUICKSTART.md).
 
 ```powershell
-docker compose -f compose.yaml -f compose.batch07.yaml build batch07-runtime batch07-evaluator
-docker compose -f compose.yaml -f compose.batch07.yaml run --rm batch07-evaluator
-docker compose -f compose.yaml -f compose.batch07.yaml run --rm batch07-runtime
-docker compose -f compose.yaml -f compose.batch07.yaml run --rm --entrypoint python batch07-runtime -m pytest -q tests/test_batch07_execution.py
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements-final-rc-runtime.lock
+.venv\Scripts\python.exe scripts\datasentinel_monitor.py setup
+.venv\Scripts\python.exe scripts\datasentinel_monitor.py start
+.venv\Scripts\python.exe scripts\datasentinel_monitor.py start-worker --interval 1
+.venv\Scripts\python.exe scripts\datasentinel_monitor.py smoke
 ```
 
-Sandbox role không có quyền tạo schema. Hai mươi schema `b07_case_0001`–`b07_case_0020` phải được provision trước bằng admin lane cục bộ. Không commit `.env`, private labels, raw data hay database volume.
+Open `http://127.0.0.1:18109`. Stop local processes with `scripts\datasentinel_monitor.py stop`. Source databases must be read-only and replay/repair must remain in a local sandbox.
 
-Bắt đầu review tại `docs/handover/REVIEW_INDEX.md`; trạng thái/gate chuẩn ở `docs/STATUS.md`; báo cáo Batch 07 ở `docs/research/batch07_report.md`.
+## Documentation
 
+- [Quick start](docs/QUICKSTART.md)
+- [Vietnamese user guide](docs/USER_GUIDE_VI.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Supported capabilities](docs/SUPPORTED_CAPABILITIES.md)
+- [Security and limitations](docs/SECURITY_AND_LIMITATIONS.md)
+- [Git workflow](docs/GIT_WORKFLOW.md)
+- [Rights and publication notice](RIGHTS_AND_LICENSE_NOTICE.md)
+- [Contributing](CONTRIBUTING.md)
+- [Changelog](CHANGELOG.md)
 
-## Batch 08 oracle-free lane
+The original operational scripts and guides remain under [docs/operational](docs/operational/).
 
-Trạng thái mới nhất: 08A đạt `PASS_SUPPORTED_SUBSET`; 08B và overall G3 vẫn partial. Không có model/N6/superiority claim.
+## Provenance and publication gate
 
-Batch 08 tự provision schema test, không cần tạo tay:
+The executable payload is derived from the accepted Runnable RC v2.1 archive. Its source commitment is recorded in `SOURCE_COMMIT.txt`; the original archive manifest is retained as `SOURCE_ARCHIVE_MANIFEST.sha256.json`, while `PUBLIC_MANIFEST.sha256.json` describes this sanitized candidate.
 
-```powershell
-docker compose -f compose.yaml -f compose.batch08.yaml up -d sandbox-db
-docker compose -f compose.yaml -f compose.batch08.yaml build batch08-provision batch08-broker batch08-runtime batch08-security-audit
-docker compose -f compose.yaml -f compose.batch08.yaml run --rm batch08-provision
-docker compose -f compose.yaml -f compose.batch08.yaml up -d batch08-broker
-python -m pytest -q tests\test_batch08_policy.py tests\test_batch08_patch.py
-docker compose -f compose.yaml -f compose.batch08.yaml run --rm --entrypoint python batch08-runtime -m pytest -q -p no:cacheprovider tests/test_batch08_integration.py
-docker compose -f compose.yaml -f compose.batch08.yaml run --rm batch08-security-audit
-docker compose -f compose.yaml -f compose.batch08.yaml run --rm batch08-runtime
-```
+The candidate excludes private labels, private worlds, credentials, signing keys, raw restricted data, reviewer mappings, user exports, scientific holdout payloads, and the reviewed evaluator modules. The evaluator modules are quarantined only in local publication evidence; the two package initializers were changed to remove their import/export and the affected import/browser acceptance was rerun.
 
-Trước khi chạy, tạo secret random local tại `.secrets/batch08_diagnose_password.txt`; thư mục này bị Git và Docker build context ignore. Xem `docs/research/batch08_reproduction.md`.
-
-## Batch 10 local MVP
-
-The development-only MVP uses the real v4 broker and PostgreSQL execution boundary. See `docs/research/batch10_mvp_guide.md`. It is not a deployment, holdout result, or G5 pass.
+Publication status is `OWNER_PUBLICATION_APPROVED_NO_NEW_OPEN_SOURCE_LICENSE`. No new open-source license has been granted. See [RIGHTS_AND_LICENSE_NOTICE.md](RIGHTS_AND_LICENSE_NOTICE.md). This is a sanitized release candidate for inspection and evaluation, not a production deployment or an open-source release.

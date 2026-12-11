@@ -50,6 +50,7 @@ class ReceiptExpectation:
     role: str
     result_columns: tuple[str, ...]
     max_result_rows: int = 500
+    compiled_plan_commitment_sha256: str | None = None
 
 
 _BOUND_FIELDS = (

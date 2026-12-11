@@ -1,4 +1,0 @@
-services:
-  batch14-broker:
-    ports:
-      - "127.0.0.1:${FS_ACCEPT_BROKER_PORT:-18087}:8080"

@@ -11,6 +11,7 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from hashlib import sha256
+import hmac
 import json
 from pathlib import Path
 import time
@@ -22,6 +23,7 @@ from sqlglot import exp
 from research.remediation_v2_trust.budget import BudgetExceeded, BudgetLedger, Cost, Limits
 from research.remediation_v2_trust.decision import decide_incident
 from research.remediation_v2_trust.receipts import ReceiptExpectation, digest as receipt_digest, issue_receipt
+from research.cepe_v1.identity import canonical_causal_identity, candidate_commitment
 
 from .compiler import ActionPlan, compile_candidate_action
 from .public import PublicIncident, derive_public_candidates, digest, validate_public_incident
@@ -128,6 +130,22 @@ class IndependentEngineBroker:
         self.budget = BudgetLedger(budget_path)
         self.run_id = run_id
 
+    def _verify_receipts(
+        self,
+        receipts: Iterable[Mapping[str, Any]],
+        expectations: Iterable[ReceiptExpectation],
+    ) -> dict[str, Any]:
+        """Verify a receipt graph at the active execution boundary.
+
+        PostgreSQL remains the default historical boundary.  A versioned
+        connector boundary may override this hook, but it must return the
+        same canonical graph-verification contract before ``decide_incident``
+        can issue a verdict.  Ranking and adapters never receive authority to
+        set a verdict.
+        """
+
+        return verify_engine_receipts(receipts, expectations, self._signing_key)
+
     @staticmethod
     def _begin_verified_snapshot(connection: Any) -> str:
         """Open the one transaction snapshot used by every incident action."""
@@ -190,6 +208,61 @@ class IndependentEngineBroker:
             result_columns=_projected_columns(action.sql),
             max_result_rows=1000,
         )
+
+    def execute_combined_replay(
+        self, connection: Any, *, canonical_plan: Any, compiled: Any,
+        schema: str, evidence_loader: Callable[[str], Mapping[str, Any]],
+        account: Callable[[str], None] | None = None,
+    ) -> dict[str, Any]:
+        """Execute N4 through the canonical broker trust root.
+
+        The typed mutation executor remains a sandbox adapter. Authority,
+        complete-plan binding, graph commitment and signature issuance belong
+        here, so a research harness cannot become a second verifier.
+        """
+
+        from research.algorithmic_completion_v1.n4_executor import canonical as n4_canonical
+        from .combined import (
+            digest as combined_digest, execute_canonical_combined_plan,
+            verify_combined_receipts,
+        )
+
+        if compiled.plan_commitment_sha256 != canonical_plan.plan_commitment_sha256:
+            raise RuntimeError("N4_CANONICAL_BROKER_PLAN_COMMITMENT_MISMATCH")
+        execution = execute_canonical_combined_plan(
+            connection, compiled, schema=schema,
+            snapshot_sha256=canonical_plan.snapshot_sha256,
+            signing_key=self._signing_key, evidence_loader=evidence_loader,
+            account=account,
+        )
+        body = {
+            "schema_version": "datasentinel-canonical-n4-broker-receipt-1.0.0",
+            "issuer": "DATASENTINEL_INDEPENDENT_ENGINE_CANONICAL_BROKER",
+            "run_id": self.run_id, "plan_id": canonical_plan.plan_id,
+            "plan_commitment_sha256": canonical_plan.plan_commitment_sha256,
+            "incident_id": canonical_plan.incident_id,
+            "snapshot_sha256": canonical_plan.snapshot_sha256,
+            "selected_identity_commitment_sha256": canonical_plan.selected_identity_commitment_sha256,
+            "alternative_pool_commitment_sha256": canonical_plan.alternative_pool_commitment_sha256,
+            "operation_receipt_commitment_sha256": combined_digest(list(execution.operation_receipts)),
+            "operation_count": len(execution.operation_receipts),
+            "source_write_attempts": 0,
+        }
+        body["receipt_id"] = "IE1-N4-R-" + combined_digest(body)[:32].upper()
+        body["hmac_sha256"] = hmac.new(
+            self._signing_key, n4_canonical(body), sha256,
+        ).hexdigest()
+        verification = verify_combined_receipts(
+            canonical_plan, execution, self._signing_key, body,
+        )
+        if not verification["valid"]:
+            raise RuntimeError("N4_CANONICAL_BROKER_RECEIPT_GRAPH_INVALID")
+        return {
+            "execution": execution,
+            "canonical_broker_receipt": body,
+            "receipt_verification": verification,
+            "can_issue_final_verdict": False,
+        }
 
     def _dispatch(
         self, connection: Any, incident: PublicIncident, session_id: str,
@@ -308,10 +381,44 @@ class IndependentEngineBroker:
         ranking_metadata: Mapping[str, Any] | None = None,
         candidate_probe_limit: int | None = None,
         stop_on_first_supported: bool = False,
+        registered_candidate_pool: Sequence[Mapping[str, Any]] | None = None,
+        candidate_pool_commitment_sha256: str | None = None,
     ) -> dict[str, Any]:
         incident = validate_public_incident(incident_value)
         binding = self.registry.resolve(incident)
-        candidates = derive_public_candidates(incident)
+        if registered_candidate_pool is None:
+            if candidate_pool_commitment_sha256 is not None:
+                raise ValueError("CANDIDATE_POOL_COMMITMENT_WITHOUT_POOL")
+            candidates = derive_public_candidates(incident)
+        else:
+            candidates = [dict(row) for row in registered_candidate_pool]
+            if not candidates or len(candidates) != len({str(row.get("candidate_id")) for row in candidates}):
+                raise ValueError("REGISTERED_CANDIDATE_POOL_INVALID")
+            expected_incident_digest = digest({
+                "connector": incident.connector_id,
+                "snapshot": incident.snapshot_digest,
+                "ast": incident.observed_ast_digest,
+                "contract": incident.contract_digest,
+            })
+            allowed_families = set(map(str, incident.registration["allowed_families"]))
+            for row in candidates:
+                candidate_id = str(row.get("candidate_id", ""))
+                if not candidate_id or len(candidate_id) > 128:
+                    raise ValueError("REGISTERED_CANDIDATE_ID_INVALID")
+                if str(row.get("family")) not in allowed_families:
+                    raise ValueError("REGISTERED_CANDIDATE_FAMILY_UNAUTHORIZED")
+                if row.get("incident_public_digest") != expected_incident_digest:
+                    raise ValueError("REGISTERED_CANDIDATE_INCIDENT_BINDING_INVALID")
+                if canonical_causal_identity(row) is None:
+                    raise ValueError("REGISTERED_CANDIDATE_IDENTITY_INVALID")
+                if any(key in row for key in ("sql", "query", "patch", "file_path", "shell", "credential")):
+                    raise ValueError("REGISTERED_CANDIDATE_EXECUTABLE_FIELD_FORBIDDEN")
+                supplied = row.get("candidate_commitment_sha256")
+                if supplied is not None and supplied != candidate_commitment(row):
+                    raise ValueError("REGISTERED_CANDIDATE_COMMITMENT_INVALID")
+            computed_pool_commitment = digest(candidates)
+            if candidate_pool_commitment_sha256 != computed_pool_commitment:
+                raise ValueError("REGISTERED_CANDIDATE_POOL_COMMITMENT_INVALID")
         if candidate_order is not None:
             requested = tuple(map(str, candidate_order))
             available = {str(row["candidate_id"]): row for row in candidates}
@@ -321,7 +428,7 @@ class IndependentEngineBroker:
         if candidate_probe_limit is not None and not (
             isinstance(candidate_probe_limit, int)
             and not isinstance(candidate_probe_limit, bool)
-            and 1 <= candidate_probe_limit <= len(candidates)
+            and 0 <= candidate_probe_limit <= len(candidates)
         ):
             raise ValueError("CANDIDATE_PROBE_LIMIT_INVALID")
         if not isinstance(stop_on_first_supported, bool):
@@ -510,7 +617,7 @@ class IndependentEngineBroker:
                     and constraint_result.get("protected_controls_passed") is True
                 ):
                     adaptive_stop = True
-            graph = verify_engine_receipts(receipts, expectations, self._signing_key)
+            graph = self._verify_receipts(receipts, expectations)
             unresolved = [row for row in proofs if row.get("assessment") in {"UNKNOWN", "UNSUPPORTED"}]
             supported = [row for row in proofs if row.get("assessment") == "SUPPORTED"]
             alternatives_resolved = not unresolved and len(supported) == 1
@@ -545,7 +652,9 @@ class IndependentEngineBroker:
                 "candidate_probe_limit": candidate_probe_limit,
                 "stop_on_first_supported": stop_on_first_supported,
                 "executed_candidate_ids": executed_candidate_ids,
-                "incremental_probe_state_reused": stop_on_first_supported,
+                # This one-call diagnose path does not persist probe state
+                # across sessions.  Adaptive stopping is not evidence reuse.
+                "incremental_probe_state_reused": False,
                 "ranker_can_set_verdict": False,
                 "source_write_attempts": sum(int(row.get("source_write_attempts", 0)) for row in receipts),
             }
