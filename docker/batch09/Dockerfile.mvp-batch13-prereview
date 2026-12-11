@@ -1,9 +1,0 @@
-FROM python@sha256:6ff506466f8b1e981719b468cc0023b8ef000b983cdec0eafe119d01f379e31d
-WORKDIR /workspace
-COPY requirements-batch07.lock /tmp/requirements.lock
-RUN python -m pip install --no-cache-dir -r /tmp/requirements.lock
-COPY research/bcrv_v4/__init__.py research/bcrv_v4/models.py research/bcrv_v4/candidates.py research/bcrv_v4/policy.py research/bcrv_v4/client.py research/bcrv_v4/detection.py research/bcrv_v4/event_evidence.py research/bcrv_v4/diagnose.py /workspace/research/bcrv_v4/
-COPY mvp /workspace/mvp
-COPY data/derived/ds_rca_v7_batch13/public_incidents.json /workspace/data/public_incidents.json
-ENV PYTHONPATH=/workspace
-CMD ["python", "-m", "mvp.server"]

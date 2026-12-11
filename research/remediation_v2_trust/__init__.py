@@ -10,7 +10,6 @@ time.
 from .budget import BudgetExceeded, BudgetLedger, Cost, Limits
 from .authority import CanonicalDecisionAuthority
 from .decision import decide_incident
-from .evaluator import evaluate_exact_cases
 from .evidence import evaluate_inventory_bundle, evaluate_key_multiset
 from .receipts import ReceiptExpectation, issue_receipt, verify_receipt_graph
 
@@ -22,7 +21,6 @@ __all__ = [
     "Limits",
     "ReceiptExpectation",
     "decide_incident",
-    "evaluate_exact_cases",
     "evaluate_inventory_bundle",
     "evaluate_key_multiset",
     "issue_receipt",

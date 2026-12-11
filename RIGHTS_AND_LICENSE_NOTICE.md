@@ -1,11 +1,11 @@
-# Rights and license notice
+# Rights and publication notice
 
-Trạng thái: `NOT_VERIFIED` cho public redistribution.
+DataSentinel RC v2.1 is published for inspection and evaluation with the authorization of the project owner.
 
-Snapshot này chỉ được chuẩn bị cho repository GitHub **Private** của chủ dự án.
-Không có giấy phép open-source mới được cấp bởi checkpoint này. Dependency bên thứ ba
-chỉ được tham chiếu bằng lock/config; không vendor wheelhouse, raw external dataset hoặc
-external repository. Hai model nhỏ là artefact do dự án huấn luyện trên benchmark
-synthetic đã ghi provenance; việc công khai hoặc phân phối lại cần chủ dự án kiểm tra
-quyền và chính sách cuộc thi riêng.
+No new open-source license is granted by this release.
 
+Rights in third-party components remain subject to their respective license terms. Existing copyright notices and applicable license obligations are preserved.
+
+The public release contains a sanitized product snapshot. Restricted research datasets, private evaluator materials, hidden causal references, credentials, and internal research history are excluded from this release.
+
+Publication of this snapshot does not authorize redistribution of restricted research materials or other excluded artifacts.

@@ -1,8 +1,0 @@
-{
-  "claim_status": "MEASURED",
-  "payload_count": 67,
-  "raw_byte_mismatches": [],
-  "schema_version": "datasentinel-source-binary-concordance-1.0.0",
-  "source_commit": "0d931bfff1edd8d90bd8ad5ce940c9600d9ff569",
-  "status": "PASS"
-}

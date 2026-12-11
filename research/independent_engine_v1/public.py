@@ -423,4 +423,27 @@ def derive_public_candidates(value: PublicIncident | Mapping[str, Any]) -> list[
         ))
 
     unique = {row["candidate_id"]: row for row in rows}
-    return sorted(unique.values(), key=lambda row: (-row["technical_score"], row["candidate_id"]))
+
+    def portable_tie_break(row: Mapping[str, Any]) -> str:
+        """Break equal technical scores without source/snapshot identity.
+
+        ``candidate_id`` intentionally binds the source snapshot.  Using it as
+        a P0 tie-break made equivalent candidate pools change order across
+        execution backends.  The portable identity below contains only the
+        observable causal hypothesis; the snapshot-bound ID remains the
+        execution and receipt key.
+        """
+
+        return digest({
+            "family": row["family"],
+            "mechanism": row["mechanism"],
+            "operator_path": row["operator_path"],
+            "resolved_objects": row["resolved_objects"],
+            "relation_roles": row["relation_roles"],
+            "details": row["details"],
+        })
+
+    return sorted(
+        unique.values(),
+        key=lambda row: (-row["technical_score"], portable_tie_break(row)),
+    )
